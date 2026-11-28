@@ -1,0 +1,16 @@
+{
+  "upstream": "https://github.com/FallingColors/HexMod.git",
+  "upstream_pin": "7d5c1576c6bd1044bfe438ad8a8cc7e39529ccb4",
+  "target": {
+    "minecraft": "26.3",
+    "neoforge": "26.3.0.98",
+    "java": 25
+  },
+  "reference_rc3_sha256": "551b2deca384a831e313b2edeb4b32c225855ae9ed24adde4951932311bdc91f",
+  "reference_rc3_jar": "hexcasting-1.0.0-dev.551b2deca384.jar",
+  "upstream_original_notice_files": {
+    "LICENSE.txt": "d7f7877ec50807be1e9461160349b45adb349fce6bd1b869c239527112421391"
+  },
+  "ported_build_root": "port",
+  "preserved_staging_readme": "346604a83f2a18c0f3ecfc4ea6a138bf5f938f550755eba4010abdaac604a1f9"
+}

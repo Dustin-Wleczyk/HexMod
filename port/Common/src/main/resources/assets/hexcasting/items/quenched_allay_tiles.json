@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "hexcasting:variant",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "hexcasting:item/quenched_allay_tiles_0"
+    },
+    "entries": [
+      {
+        "threshold": 0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "hexcasting:item/quenched_allay_tiles_0"
+        }
+      },
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "hexcasting:item/quenched_allay_tiles_1"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "hexcasting:item/quenched_allay_tiles_2"
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:model",
+          "model": "hexcasting:item/quenched_allay_tiles_3"
+        }
+      }
+    ]
+  }
+}

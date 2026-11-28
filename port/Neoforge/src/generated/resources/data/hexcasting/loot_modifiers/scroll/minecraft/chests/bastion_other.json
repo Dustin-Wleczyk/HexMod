@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:inject_scrolls",
+  "countRange": 1,
+  "condition": {
+    "loot_table_id": "minecraft:chests/bastion_other",
+    "type": "neoforge:loot_table_id"
+  }
+}

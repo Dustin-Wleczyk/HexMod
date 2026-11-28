@@ -1,0 +1,10 @@
+{
+  "id": "modonomicon:default",
+  "type": "modonomicon:default",
+  "layout": {
+    "book_text_offset_x": 4,
+    "book_text_offset_width": -8,
+    "index_text_offset_x": 5,
+    "index_text_offset_width": -10
+  }
+}

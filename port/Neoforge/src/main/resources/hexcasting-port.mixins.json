@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "compatibilityLevel": "JAVA_25",
+  "package": "at.petrak.hexcasting.mixin",
+  "mixins": [
+    "accessor.AccessorLivingEntity",
+    "accessor.AccessorEntity",
+    "accessor.AccessorAbstractArrow",
+    "accessor.AccessorVillager",
+    "MixinMob",
+    "MixinLivingEntity",
+    "MixinAbstractVillager",
+    "MixinWanderingTrader",
+    "MixinVillager",
+    "MixinRaider",
+    "MixinWitch",
+    "MixinTypedDataComponent",
+    "MixinComparatorBlockEntity"
+  ],
+  "client": [
+    "client.MixinClientLevel",
+    "client.MixinInlineStringDecomposer",
+    "client.MixinInlineFont",
+    "client.MixinInlineGuiGraphicsExtractor",
+    "client.MixinInlineChatGraphics",
+    "client.MixinInlinePictureInPicture",
+    "client.MixinInlineStringSplitter",
+    "client.MixinInlineBidiReorder"
+  ]
+}

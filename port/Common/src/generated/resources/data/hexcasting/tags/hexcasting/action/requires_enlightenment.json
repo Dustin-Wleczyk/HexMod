@@ -1,0 +1,60 @@
+{
+  "values": [
+    {
+      "id": "hexcasting:lightning",
+      "required": false
+    },
+    {
+      "id": "hexcasting:flight",
+      "required": false
+    },
+    {
+      "id": "hexcasting:create_lava",
+      "required": false
+    },
+    {
+      "id": "hexcasting:teleport/great",
+      "required": false
+    },
+    {
+      "id": "hexcasting:sentinel/create/great",
+      "required": false
+    },
+    {
+      "id": "hexcasting:dispel_rain",
+      "required": false
+    },
+    {
+      "id": "hexcasting:summon_rain",
+      "required": false
+    },
+    {
+      "id": "hexcasting:brainsweep",
+      "required": false
+    },
+    {
+      "id": "hexcasting:craft/battery",
+      "required": false
+    },
+    {
+      "id": "hexcasting:potion/regeneration",
+      "required": false
+    },
+    {
+      "id": "hexcasting:potion/night_vision",
+      "required": false
+    },
+    {
+      "id": "hexcasting:potion/absorption",
+      "required": false
+    },
+    {
+      "id": "hexcasting:potion/haste",
+      "required": false
+    },
+    {
+      "id": "hexcasting:potion/strength",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "hexcasting:quenched_allay_bricks"
+  },
+  "result": {
+    "count": 4,
+    "id": "hexcasting:quenched_allay_tiles"
+  }
+}

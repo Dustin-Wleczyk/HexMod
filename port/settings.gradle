@@ -1,0 +1,30 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+include('Common', 'Neoforge')
+
+// Explicit caller-supplied Maven location or the documented project-local fallback.
+def localInput = providers.gradleProperty('hexLocalMaven').getOrElse('.local-maven')
+def localRepo = new File(localInput)
+if (!localRepo.isAbsolute()) localRepo = file(localInput)
+def inputs = new groovy.json.JsonSlurper().parse(file('dependency-lock.json'))
+inputs.each { item ->
+    def input = new File(localRepo, item.path)
+    if (!input.isFile()) throw new GradleException("Missing pinned Maven input ${item.path}")
+    def digest = java.security.MessageDigest.getInstance('SHA-256')
+    input.withInputStream { stream ->
+        byte[] buffer = new byte[8192]
+        int count
+        while ((count = stream.read(buffer)) != -1) digest.update(buffer, 0, count)
+    }
+    if (digest.digest().encodeHex().toString() != item.sha256) {
+        throw new GradleException("Digest differs for pinned Maven input ${item.path}")
+    }
+}

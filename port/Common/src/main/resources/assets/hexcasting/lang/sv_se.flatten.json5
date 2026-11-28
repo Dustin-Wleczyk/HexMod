@@ -1,0 +1,42 @@
+{
+  "item.hexcasting": {
+    book: "Hex-Anteckningsbok",
+    staff: {
+      oak: "Ekstav",
+      spruce: "Granstav",
+      birch: "Björkstav",
+      jungle: "Djungelstav",
+      acacia: "Akaciastav",
+      dark_oak: "Mörk Ekstav",
+      crimson: "Karmosinstav",
+      warped: "Förvrängd Stav",
+      mangrove: "Mangrovestav",
+      cherry: "Körsbärsstav",
+      bamboo: "Bambustav",
+      edified: "Upplyst Stav",
+    },
+  },
+  "hexcasting.guidebook": {
+    "contents": "Innehåll",
+    "open_category": "Öppna kategori",
+    "open_entry": "Öppna post",
+    "shapeless": "Formlöst recept",
+    "keybind": "Tangentbindning: %s",
+    "keybind_missing": "Tangentbindningen finns inte: %s",
+    "search": "Sök i handboken",
+    "search_hint": "Sök bland poster…",
+    "previous_image": "Föregående bild",
+    "next_image": "Nästa bild",
+    "search_results": "Sökresultat: %s",
+    "no_search_results": "Inga matchande poster.",
+    "locked": "Den här posten är inte tillgänglig än.",
+    "unavailable": "Den här sidan kan inte visas än.",
+    "entry": "Handbokspost",
+    "previous_spread": "Föregående uppslag",
+    "next_spread": "Nästa uppslag",
+    "back": "Bakåt",
+    "forward": "Framåt",
+    "close": "Stäng",
+    "recipe": "Recept: %s"
+}
+}

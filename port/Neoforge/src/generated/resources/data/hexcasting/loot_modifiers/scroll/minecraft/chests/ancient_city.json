@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:inject_scrolls",
+  "countRange": 4,
+  "condition": {
+    "loot_table_id": "minecraft:chests/ancient_city",
+    "type": "neoforge:loot_table_id"
+  }
+}

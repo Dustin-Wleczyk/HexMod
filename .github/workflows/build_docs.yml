@@ -4,6 +4,7 @@ on:
   push:
     # Keep in sync with on.push.branches in deploy_docs.yml
     branches-ignore:
+      - neoforge-26.3
       - main
       - '1.21'
   pull_request:

@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:inject_lore",
+  "chance": 0.4,
+  "condition": {
+    "loot_table_id": "minecraft:chests/woodland_mansion",
+    "type": "neoforge:loot_table_id"
+  }
+}

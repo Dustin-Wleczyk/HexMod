@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:inject_scrolls",
+  "countRange": 2,
+  "condition": {
+    "loot_table_id": "minecraft:chests/jungle_temple",
+    "type": "neoforge:loot_table_id"
+  }
+}

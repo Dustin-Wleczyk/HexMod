@@ -1,0 +1,92 @@
+{
+  "item.hexcasting": {
+    book: "Hex Muistivihko",
+    staff: {
+      oak: "Tammisauva",
+      spruce: "Kuusisauva",
+      birch: "Koivusauva",
+      jungle: "Viidakkopuusauva",
+      acacia: "Akaasiasauva",
+      dark_oak: "Tumma Tammisauva",
+      crimson: "Karmiinisauva",
+      warped: "Kummasauva",
+      mangrove: "Mangrovepuusauva",
+      cherry: "Kirsikkapuusauva",
+      bamboo: "Bambusauva",
+      edified: "Sivistetty Sauva",
+    },
+    amethyst_dust: "Ametistijauhe",
+    charged_amethyst: "Jännitetty Ametisti",
+    scroll_small: {
+      "": "Pieni Käärö",
+      of: "Miten sait tämän %s-tavaran",
+      empty: "Tyhjä Pieni Käärö",
+    },
+    scroll_medium: {
+      "": "Keskikokoinen Käärö",
+      of: "Miten sait tämän %s-tavaran",
+      empty: "Tyhjä Keskikokoinen Käärö",
+    },
+    scroll: {
+      "": "Iso Käärö",
+      of: "%s-Muinaiskäärö",
+      empty: "Tyhjä Iso Käärö",
+    },
+    focus: {
+      "": "Kohde",
+    },
+    spellbook: "Loitsukirja",
+    abacus: "Helmitaulu",
+    lore_fragment: {
+      all: "Olen vissiin löytänyt kaiket tarinat tarjoilla tässä maailmassa.",
+    },
+  },
+  hexcasting: {
+    tooltip: {
+      spellbook: {
+        empty: {
+          "": "Tyhjä",
+          sealed: "Tyhjä (%s)",
+        },
+        sealed: "Suljettu",
+      },
+      scroll: {
+        needs_purchase: "Osta kuvion näyttyeksi",
+        pattern_not_loaded: "Pistä tavaraluetteloon kuvion näytöksi",
+      },
+      list_contents: "[%s]",
+      lens: {
+        bee: {
+          single: "[%s] mehiläinen",
+          "": "[%s] mehiläisiä",
+        },
+      },
+      media: "%d jauhea",
+      media_amount: "Sisältää: %s (%s)",
+      "media_amount.advanced": "Sisältää: %s/%s (%s)",
+    },
+  },
+  "hexcasting.guidebook": {
+    "contents": "Sisällys",
+    "open_category": "Avaa luokka",
+    "open_entry": "Avaa sivu",
+    "shapeless": "Muodoton resepti",
+    "keybind": "Näppäinsidonta: %s",
+    "keybind_missing": "Näppäinsidontaa ei löydy: %s",
+    "search": "Hae oppaasta",
+    "search_hint": "Hae kohteita…",
+    "previous_image": "Edellinen kuva",
+    "next_image": "Seuraava kuva",
+    "search_results": "Hakutulokset: %s",
+    "no_search_results": "Ei vastaavia kohteita.",
+    "locked": "Tämä sivu ei ole vielä saatavilla.",
+    "unavailable": "Tätä sivua ei voi vielä näyttää.",
+    "entry": "Oppaan sivu",
+    "previous_spread": "Edellinen aukeama",
+    "next_spread": "Seuraava aukeama",
+    "back": "Takaisin",
+    "forward": "Eteenpäin",
+    "close": "Sulje",
+    "recipe": "Resepti: %s"
+}
+}

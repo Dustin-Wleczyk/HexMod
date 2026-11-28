@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:inject_cyphers",
+  "chance": 1.0,
+  "condition": {
+    "loot_table_id": "hexcasting:random_cypher",
+    "type": "neoforge:loot_table_id"
+  }
+}

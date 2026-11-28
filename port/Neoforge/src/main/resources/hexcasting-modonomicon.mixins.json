@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "compatibilityLevel": "JAVA_25",
+  "package": "at.petrak.hexcasting.interop.modonomicon.client",
+  "client": [
+    "HexBookIndexMixin",
+    "HexBookAddressMixin",
+    "HexBookLinkMixin",
+    "HexBookNavigationMixin",
+    "HexRecentlyUnlockedMixin",
+    "HexBookSearchMixin",
+    "HexBookCoverMixin",
+    "HexBookSearchScreenMixin"
+  ]
+}

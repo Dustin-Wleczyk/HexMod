@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hexcasting:quenched_allay_bricks_small"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "hexcasting:blocks/quenched_allay_bricks_small"
+}

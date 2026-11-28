@@ -1,0 +1,166 @@
+{
+  "values": {
+    "hexcasting:edified_log_amethyst": {
+      "transform_data": {
+        "block_state_provider": {
+          "rules": [
+            {
+              "if_true": {
+                "blocks": "hexcasting:edified_log_amethyst",
+                "type": "minecraft:matching_blocks"
+              },
+              "then": {
+                "source": {
+                  "properties": {
+                    "axis": "y"
+                  },
+                  "id": "hexcasting:stripped_edified_log"
+                },
+                "type": "minecraft:copy_properties"
+              }
+            }
+          ],
+          "type": "minecraft:rule_based"
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      },
+      "transformer": "minecraft:axe"
+    },
+    "hexcasting:edified_log_citrine": {
+      "transform_data": {
+        "block_state_provider": {
+          "rules": [
+            {
+              "if_true": {
+                "blocks": "hexcasting:edified_log_citrine",
+                "type": "minecraft:matching_blocks"
+              },
+              "then": {
+                "source": {
+                  "properties": {
+                    "axis": "y"
+                  },
+                  "id": "hexcasting:stripped_edified_log"
+                },
+                "type": "minecraft:copy_properties"
+              }
+            }
+          ],
+          "type": "minecraft:rule_based"
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      },
+      "transformer": "minecraft:axe"
+    },
+    "hexcasting:edified_log_aventurine": {
+      "transform_data": {
+        "block_state_provider": {
+          "rules": [
+            {
+              "if_true": {
+                "blocks": "hexcasting:edified_log_aventurine",
+                "type": "minecraft:matching_blocks"
+              },
+              "then": {
+                "source": {
+                  "properties": {
+                    "axis": "y"
+                  },
+                  "id": "hexcasting:stripped_edified_log"
+                },
+                "type": "minecraft:copy_properties"
+              }
+            }
+          ],
+          "type": "minecraft:rule_based"
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      },
+      "transformer": "minecraft:axe"
+    },
+    "hexcasting:edified_log_purple": {
+      "transform_data": {
+        "block_state_provider": {
+          "rules": [
+            {
+              "if_true": {
+                "blocks": "hexcasting:edified_log_purple",
+                "type": "minecraft:matching_blocks"
+              },
+              "then": {
+                "source": {
+                  "properties": {
+                    "axis": "y"
+                  },
+                  "id": "hexcasting:stripped_edified_log"
+                },
+                "type": "minecraft:copy_properties"
+              }
+            }
+          ],
+          "type": "minecraft:rule_based"
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      },
+      "transformer": "minecraft:axe"
+    },
+    "hexcasting:edified_log": {
+      "transform_data": {
+        "block_state_provider": {
+          "rules": [
+            {
+              "if_true": {
+                "blocks": "hexcasting:edified_log",
+                "type": "minecraft:matching_blocks"
+              },
+              "then": {
+                "source": {
+                  "properties": {
+                    "axis": "y"
+                  },
+                  "id": "hexcasting:stripped_edified_log"
+                },
+                "type": "minecraft:copy_properties"
+              }
+            }
+          ],
+          "type": "minecraft:rule_based"
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      },
+      "transformer": "minecraft:axe"
+    },
+    "hexcasting:edified_wood": {
+      "transform_data": {
+        "block_state_provider": {
+          "rules": [
+            {
+              "if_true": {
+                "blocks": "hexcasting:edified_wood",
+                "type": "minecraft:matching_blocks"
+              },
+              "then": {
+                "source": {
+                  "properties": {
+                    "axis": "y"
+                  },
+                  "id": "hexcasting:stripped_edified_wood"
+                },
+                "type": "minecraft:copy_properties"
+              }
+            }
+          ],
+          "type": "minecraft:rule_based"
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      },
+      "transformer": "minecraft:axe"
+    }
+  }
+}

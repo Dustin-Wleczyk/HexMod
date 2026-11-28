@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:amethyst_cluster",
+  "shardDelta": -0.5,
+  "condition": {
+    "loot_table_id": "minecraft:blocks/amethyst_cluster",
+    "type": "neoforge:loot_table_id"
+  }
+}

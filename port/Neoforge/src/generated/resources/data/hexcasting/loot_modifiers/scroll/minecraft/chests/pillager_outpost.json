@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:inject_scrolls",
+  "countRange": 4,
+  "condition": {
+    "loot_table_id": "minecraft:chests/pillager_outpost",
+    "type": "neoforge:loot_table_id"
+  }
+}

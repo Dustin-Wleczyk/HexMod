@@ -1,0 +1,12 @@
+[
+  {
+    "path": "com/klikli_dev/modonomicon-26.3-neoforge/2.23.1/modonomicon-26.3-neoforge-2.23.1.jar",
+    "sha256": "778e4434554cc31a06eafe782901044231a24e9e3370155a196382262ef94316",
+    "provenance": "Modonomicon 2.23.1 for Minecraft 26.3 NeoForge, the exact RC3 publisher artifact and its Maven descriptor."
+  },
+  {
+    "path": "com/klikli_dev/modonomicon-26.3-neoforge/2.23.1/modonomicon-26.3-neoforge-2.23.1.pom",
+    "sha256": "3e8d821791505b2aac24081e83b7be5e82f1260dd0886e14bd235f1589546f7d",
+    "provenance": "Modonomicon 2.23.1 for Minecraft 26.3 NeoForge, the exact RC3 publisher artifact and its Maven descriptor."
+  }
+]

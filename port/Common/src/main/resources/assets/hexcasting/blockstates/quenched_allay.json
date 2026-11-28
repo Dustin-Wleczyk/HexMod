@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hexcasting:block/quenched_allay_0"
+      },
+      {
+        "model": "hexcasting:block/quenched_allay_1"
+      },
+      {
+        "model": "hexcasting:block/quenched_allay_2"
+      },
+      {
+        "model": "hexcasting:block/quenched_allay_3"
+      }
+    ]
+  }
+}

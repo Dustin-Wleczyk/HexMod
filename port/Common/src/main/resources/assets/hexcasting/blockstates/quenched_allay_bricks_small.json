@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "hexcasting:block/deco/quenched_allay_bricks_small_0"
+      },
+      {
+        "model": "hexcasting:block/deco/quenched_allay_bricks_small_1"
+      },
+      {
+        "model": "hexcasting:block/deco/quenched_allay_bricks_small_2"
+      },
+      {
+        "model": "hexcasting:block/deco/quenched_allay_bricks_small_3"
+      }
+    ]
+  }
+}

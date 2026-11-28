@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "hexcasting:scroll_paper",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    "P",
+    "T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hexcasting:scroll_paper_lantern"
+  }
+}

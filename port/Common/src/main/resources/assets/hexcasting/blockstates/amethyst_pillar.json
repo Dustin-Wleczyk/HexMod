@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "hexcasting:block/deco/amethyst_pillar",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "hexcasting:block/deco/amethyst_pillar",
+      "x": 270
+    },
+    "facing=north": {
+      "model": "hexcasting:block/deco/amethyst_pillar"
+    },
+    "facing=south": {
+      "model": "hexcasting:block/deco/amethyst_pillar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hexcasting:block/deco/amethyst_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east": {
+      "model": "hexcasting:block/deco/amethyst_pillar",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

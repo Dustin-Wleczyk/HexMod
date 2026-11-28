@@ -1,0 +1,25 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hexcasting:aventurine_edified_leaves"
+        }
+      ],
+      "rolls": 1.0,
+      "condition": {
+        "type": "minecraft:any_of",
+        "terms": [
+          {
+            "ability": "shears_dig",
+            "type": "neoforge:can_item_perform_ability"
+          },
+          "minecraft:tool/can_silk_touch"
+        ]
+      }
+    }
+  ],
+  "random_sequence": "hexcasting:blocks/aventurine_edified_leaves"
+}

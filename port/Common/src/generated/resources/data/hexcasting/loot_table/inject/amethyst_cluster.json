@@ -1,0 +1,167 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hexcasting:amethyst_dust"
+        }
+      ],
+      "rolls": 1.0,
+      "modifier": [
+        {
+          "add": false,
+          "count": {
+            "type": "minecraft:uniform",
+            "max": 4.0,
+            "min": 1.0
+          },
+          "type": "minecraft:set_count"
+        },
+        {
+          "enchantment": "minecraft:fortune",
+          "formula": "minecraft:ore_drops",
+          "type": "minecraft:apply_bonus"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:inverted",
+            "term": "minecraft:tool/can_silk_touch"
+          },
+          {
+            "type": "minecraft:match_tool",
+            "predicate": {
+              "items": "#minecraft:cluster_max_harvestables"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hexcasting:amethyst_dust"
+        }
+      ],
+      "rolls": 1.0,
+      "modifier": [
+        {
+          "add": false,
+          "count": {
+            "type": "minecraft:uniform",
+            "max": 2.0,
+            "min": 0.0
+          },
+          "type": "minecraft:set_count"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:inverted",
+            "term": "minecraft:tool/can_silk_touch"
+          },
+          {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "#minecraft:cluster_max_harvestables"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hexcasting:charged_amethyst"
+        }
+      ],
+      "rolls": 1.0,
+      "modifier": [
+        {
+          "add": false,
+          "count": 1.0,
+          "type": "minecraft:set_count"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:inverted",
+            "term": "minecraft:tool/can_silk_touch"
+          },
+          {
+            "type": "minecraft:match_tool",
+            "predicate": {
+              "items": "#minecraft:cluster_max_harvestables"
+            }
+          },
+          {
+            "chances": [
+              0.25,
+              0.35,
+              0.5,
+              0.75,
+              1.0
+            ],
+            "type": "minecraft:table_bonus",
+            "enchantment": "minecraft:fortune"
+          }
+        ]
+      }
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hexcasting:charged_amethyst"
+        }
+      ],
+      "rolls": 1.0,
+      "modifier": [
+        {
+          "add": false,
+          "count": 1.0,
+          "type": "minecraft:set_count"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:inverted",
+            "term": "minecraft:tool/can_silk_touch"
+          },
+          {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": "#minecraft:cluster_max_harvestables"
+              }
+            }
+          },
+          {
+            "chance": 0.125,
+            "type": "minecraft:random_chance"
+          }
+        ]
+      }
+    }
+  ],
+  "random_sequence": "hexcasting:inject/amethyst_cluster"
+}

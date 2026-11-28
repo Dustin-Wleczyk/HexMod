@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+    id 'org.jetbrains.kotlin.jvm'
+    id 'net.neoforged.moddev'
+}
+
+group = mod_group_id
+version = mod_version
+layout.buildDirectory = rootProject.layout.buildDirectory.dir('common')
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+kotlin {
+    jvmToolchain(25)
+    compilerOptions {
+        moduleName = 'hexcasting'
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
+    }
+}
+
+neoForge { neoFormVersion = '26.3-1' }
+repositories { mavenCentral() }
+dependencies { implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.3.0' }
+
+def commonMain = sourceSets.named('main')
+commonMain.configure {
+    kotlin.setSrcDirs(['src/main/java'])
+    // NeoForge combines both resource owners before applying the existing filters.
+    resources.setSrcDirs([])
+}
+tasks.named('compileKotlin') { source(commonMain.map { it.java }) }
+
+// Keep NeoForm's merge annotations on the artifact generation path only.
+[configurations.compileClasspath, configurations.runtimeClasspath].each {
+    it.exclude group: 'net.neoforged', module: 'mergetool'
+}

@@ -1,0 +1,32 @@
+{
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hexcasting:edified_slab"
+        }
+      ],
+      "rolls": 1.0,
+      "modifier": [
+        {
+          "add": false,
+          "count": 2.0,
+          "type": "minecraft:set_count",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "hexcasting:edified_slab",
+            "state": {
+              "type": "double"
+            }
+          }
+        },
+        {
+          "type": "minecraft:explosion_decay"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "hexcasting:blocks/edified_slab"
+}

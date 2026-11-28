@@ -1,0 +1,8 @@
+{
+  "type": "hexcasting:inject_scrolls",
+  "countRange": 5,
+  "condition": {
+    "loot_table_id": "minecraft:chests/stronghold_library",
+    "type": "neoforge:loot_table_id"
+  }
+}

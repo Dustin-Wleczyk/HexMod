@@ -1,0 +1,3 @@
+{"model":{"type":"minecraft:range_dispatch","property":"hexcasting:funny_level",
+  "fallback":{"type":"minecraft:model","model":"hexcasting:item/staff/mindsplice"},
+  "entries":[{"threshold":2,"model":{"type":"minecraft:model","model":"hexcasting:item/cherry_staff"}}]}}

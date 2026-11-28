@@ -1,0 +1,411 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "hexcasting:variant",
+    "cases": [
+      {
+        "when": 0,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_0_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_0_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": 1,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_1"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_1_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_1_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": 2,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_2"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_2_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_2_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": 3,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_3"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_3_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_3_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": 4,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_4"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_4_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_4_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": 5,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_5"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_5_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_5_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": 6,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_6"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_6_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_6_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": 7,
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "hexcasting:book_overlay",
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_7"
+          },
+          "entries": [
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_7_filled",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "hexcasting:item/spellbook_7_sealed",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "hexcasting:iota"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "hexcasting:book_overlay",
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "hexcasting:item/spellbook"
+      },
+      "entries": [
+        {
+          "threshold": 1,
+          "model": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_0_filled",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "hexcasting:iota"
+              }
+            ]
+          }
+        },
+        {
+          "threshold": 2,
+          "model": {
+            "type": "minecraft:model",
+            "model": "hexcasting:item/spellbook_0_sealed",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "hexcasting:iota"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

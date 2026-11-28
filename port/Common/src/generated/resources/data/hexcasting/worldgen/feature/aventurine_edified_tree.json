@@ -1,0 +1,87 @@
+{
+  "decorators": [],
+  "ignore_vines": false,
+  "minimum_size": {
+    "limit": 0,
+    "lower_size": 0,
+    "upper_size": 0,
+    "min_clipped_height": 6,
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "foliage_provider": {
+    "id": "hexcasting:citrine_edified_leaves",
+    "properties": {
+      "waterlogged": "false",
+      "persistent": "false",
+      "distance": "7"
+    }
+  },
+  "foliage_placer": {
+    "radius": 1,
+    "offset": 5,
+    "height": 5,
+    "type": "minecraft:fancy_foliage_placer"
+  },
+  "trunk_provider": {
+    "entries": [
+      {
+        "data": {
+          "id": "hexcasting:edified_log",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        "weight": 8
+      },
+      {
+        "data": {
+          "id": "hexcasting:edified_log_citrine",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        "weight": 1
+      }
+    ],
+    "type": "minecraft:weighted"
+  },
+  "trunk_placer": {
+    "base_height": 5,
+    "height_rand_a": 5,
+    "height_rand_b": 3,
+    "type": "minecraft:fancy_trunk_placer"
+  },
+  "type": "minecraft:tree",
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:not",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:dirt"
+              },
+              {
+                "type": "minecraft:not",
+                "predicate": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": [
+                    "minecraft:grass_block",
+                    "minecraft:mycelium"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "then": {
+          "id": "minecraft:dirt"
+        }
+      }
+    ]
+  }
+}

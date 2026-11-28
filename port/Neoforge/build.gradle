@@ -1,0 +1,969 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev'
+    id 'org.jetbrains.kotlin.jvm'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+// Keep generated classes and disposable worlds out of macOS Documents syncing.
+// Duplicate "at 2" package folders appeared in the previous build directory.
+layout.buildDirectory = rootProject.layout.buildDirectory.dir('neoforge')
+
+// Convert original JSON5 assets using the original flattening semantics.
+apply from: rootProject.file('gradle/json-resources.gradle')
+
+def portedDataPaths = [
+    'data/hexcasting/curios/entities/head.json',
+    'data/curios/tags/item/head.json',
+    'data/hexcasting/context_int_provider/compostable/edified_leaves.json',
+    'data/minecraft/tags/block/mineable/pickaxe.json',
+    'data/hexcasting/recipe/slate.json',
+    'data/hexcasting/recipe/slate_block.json',
+    'data/hexcasting/recipe/slate_block_from_slates.json',
+    'data/hexcasting/recipe/slate_bricks.json',
+    'data/hexcasting/recipe/slate_bricks_from_slate_bricks_small.json',
+    'data/hexcasting/recipe/slate_bricks_small_from_slate_bricks.json',
+    'data/hexcasting/recipe/slate_tiles.json',
+    'data/hexcasting/recipe/slate_pillar.json',
+    'data/hexcasting/recipe/amethyst_bricks.json',
+    'data/hexcasting/recipe/amethyst_bricks_from_amethyst_bricks_small.json',
+    'data/hexcasting/recipe/amethyst_bricks_small_from_amethyst_bricks.json',
+    'data/hexcasting/recipe/amethyst_tiles.json',
+    'data/hexcasting/recipe/amethyst_pillar.json',
+    'data/hexcasting/recipe/slate_amethyst_bricks.json',
+    'data/hexcasting/recipe/slate_amethyst_bricks_small.json',
+    'data/hexcasting/recipe/slate_amethyst_tiles.json',
+    'data/hexcasting/recipe/slate_amethyst_pillar.json',
+    'data/hexcasting/recipe/amethyst_dust_packing.json',
+    'data/hexcasting/recipe/amethyst_dust_unpacking.json',
+    'data/hexcasting/recipe/amethyst_sconce.json',
+    'data/hexcasting/recipe/quenched_allay_bricks.json',
+    'data/hexcasting/recipe/quenched_allay_bricks_from_quenched_allay_bricks_small.json',
+    'data/hexcasting/recipe/quenched_allay_bricks_small_from_quenched_allay_bricks.json',
+    'data/hexcasting/recipe/quenched_allay_tiles.json',
+    'data/hexcasting/recipe/stonecutting/quenched_allay_bricks.json',
+    'data/hexcasting/recipe/stonecutting/quenched_allay_bricks_small.json',
+    'data/hexcasting/recipe/stonecutting/quenched_allay_tiles.json',
+    'data/hexcasting/recipe/brainsweep/quench_allay.json',
+    'data/hexcasting/tags/block/quenched_allay_blocks.json',
+    'data/hexcasting/tags/item/quenched_allay_blocks.json',
+    'data/hexcasting/tags/block/slate_blocks.json',
+    'data/hexcasting/tags/block/amethyst_blocks.json',
+    'data/hexcasting/tags/item/slate_blocks.json',
+    'data/hexcasting/tags/item/amethyst_blocks.json',
+    'data/hexcasting/recipe/impetus/empty.json',
+    'data/hexcasting/recipe/directrix/empty.json',
+    'data/hexcasting/recipe/scroll_paper.json',
+    'data/hexcasting/recipe/ancient_scroll_paper.json',
+    'data/hexcasting/recipe/scroll_paper_lantern.json',
+    'data/hexcasting/recipe/ancient_scroll_paper_lantern.json',
+    'data/hexcasting/recipe/ageing_scroll_paper_lantern.json',
+    'data/hexcasting/recipe/decompose_quenched_shard/dust.json',
+    'data/hexcasting/recipe/decompose_quenched_shard/shard.json',
+    'data/hexcasting/recipe/decompose_quenched_shard/charged.json',
+    'data/hexcasting/loot_table/blocks/scroll_paper.json',
+    'data/hexcasting/loot_table/blocks/ancient_scroll_paper.json',
+    'data/hexcasting/loot_table/blocks/scroll_paper_lantern.json',
+    'data/hexcasting/loot_table/blocks/ancient_scroll_paper_lantern.json',
+    'data/hexcasting/recipe/brainsweep/impetus_rightclick.json',
+    'data/hexcasting/recipe/brainsweep/impetus_look.json',
+    'data/hexcasting/recipe/brainsweep/impetus_storedplayer.json',
+    'data/hexcasting/recipe/brainsweep/directrix_redstone.json',
+    'data/hexcasting/recipe/brainsweep/directrix_boolean.json',
+    'data/hexcasting/loot_table/blocks/slate.json',
+    'data/hexcasting/loot_table/blocks/slate_block.json',
+    'data/hexcasting/loot_table/blocks/slate_tiles.json',
+    'data/hexcasting/loot_table/blocks/slate_bricks.json',
+    'data/hexcasting/loot_table/blocks/slate_bricks_small.json',
+    'data/hexcasting/loot_table/blocks/slate_pillar.json',
+    'data/hexcasting/loot_table/blocks/amethyst_tiles.json',
+    'data/hexcasting/loot_table/blocks/amethyst_bricks.json',
+    'data/hexcasting/loot_table/blocks/amethyst_bricks_small.json',
+    'data/hexcasting/loot_table/blocks/amethyst_pillar.json',
+    'data/hexcasting/loot_table/blocks/slate_amethyst_tiles.json',
+    'data/hexcasting/loot_table/blocks/slate_amethyst_bricks.json',
+    'data/hexcasting/loot_table/blocks/slate_amethyst_bricks_small.json',
+    'data/hexcasting/loot_table/blocks/slate_amethyst_pillar.json',
+    'data/hexcasting/loot_table/blocks/amethyst_dust_block.json',
+    'data/hexcasting/loot_table/blocks/amethyst_sconce.json',
+    'data/hexcasting/loot_table/blocks/quenched_allay.json',
+    'data/hexcasting/loot_table/blocks/quenched_allay_tiles.json',
+    'data/hexcasting/loot_table/blocks/quenched_allay_bricks.json',
+    'data/hexcasting/loot_table/blocks/quenched_allay_bricks_small.json',
+    'data/hexcasting/tags/block/mineable/shovel.json',
+    'data/hexcasting/recipe/stonecutting/slate_bricks.json',
+    'data/hexcasting/recipe/stonecutting/slate_bricks_small.json',
+    'data/hexcasting/recipe/stonecutting/slate_tiles.json',
+    'data/hexcasting/recipe/stonecutting/slate_pillar.json',
+    'data/hexcasting/recipe/stonecutting/amethyst_bricks.json',
+    'data/hexcasting/recipe/stonecutting/amethyst_bricks_small.json',
+    'data/hexcasting/recipe/stonecutting/amethyst_tiles.json',
+    'data/hexcasting/recipe/stonecutting/amethyst_pillar.json',
+    'data/hexcasting/loot_table/blocks/impetus/empty.json',
+    'data/hexcasting/loot_table/blocks/impetus/rightclick.json',
+    'data/hexcasting/loot_table/blocks/impetus/look.json',
+    'data/hexcasting/loot_table/blocks/impetus/redstone.json',
+    'data/hexcasting/loot_table/blocks/directrix/empty.json',
+    'data/hexcasting/loot_table/blocks/directrix/redstone.json',
+    'data/hexcasting/loot_table/blocks/directrix/boolean.json',
+
+    'data/hexcasting/loot_table/blocks/edified_door.json',
+    'data/hexcasting/recipe/edified_door.json',
+    'data/hexcasting/loot_table/blocks/edified_trapdoor.json',
+    'data/hexcasting/recipe/edified_trapdoor.json',
+    'data/hexcasting/loot_table/blocks/edified_stairs.json',
+    'data/hexcasting/recipe/edified_stairs.json',
+    'data/hexcasting/loot_table/blocks/edified_fence.json',
+    'data/hexcasting/recipe/edified_fence.json',
+    'data/hexcasting/loot_table/blocks/edified_fence_gate.json',
+    'data/hexcasting/recipe/edified_fence_gate.json',
+    'data/hexcasting/loot_table/blocks/edified_slab.json',
+    'data/hexcasting/recipe/edified_slab.json',
+    'data/hexcasting/loot_table/blocks/edified_button.json',
+    'data/hexcasting/recipe/edified_button.json',
+    'data/hexcasting/loot_table/blocks/edified_pressure_plate.json',
+    'data/hexcasting/recipe/edified_pressure_plate.json',
+    'data/minecraft/tags/block/logs.json',
+    'data/minecraft/tags/block/doors.json',
+    'data/minecraft/tags/block/wooden_doors.json',
+    'data/minecraft/tags/block/trapdoors.json',
+    'data/minecraft/tags/block/wooden_trapdoors.json',
+    'data/minecraft/tags/block/stairs.json',
+    'data/minecraft/tags/block/wooden_stairs.json',
+    'data/minecraft/tags/block/slabs.json',
+    'data/minecraft/tags/block/wooden_slabs.json',
+    'data/minecraft/tags/block/fences.json',
+    'data/minecraft/tags/block/wooden_fences.json',
+    'data/minecraft/tags/block/fence_gates.json',
+    'data/minecraft/tags/block/buttons.json',
+    'data/minecraft/tags/block/wooden_buttons.json',
+    'data/minecraft/tags/block/pressure_plates.json',
+    'data/minecraft/tags/block/wooden_pressure_plates.json',
+    'data/minecraft/tags/item/logs.json',
+    'data/minecraft/tags/item/doors.json',
+    'data/minecraft/tags/item/wooden_doors.json',
+    'data/minecraft/tags/item/trapdoors.json',
+    'data/minecraft/tags/item/wooden_trapdoors.json',
+    'data/minecraft/tags/item/slabs.json',
+    'data/minecraft/tags/item/wooden_slabs.json',
+    'data/minecraft/tags/item/buttons.json',
+    'data/minecraft/tags/item/wooden_buttons.json',
+    'data/hexcasting/tags/block/edified_planks.json',
+
+    'data/hexcasting/worldgen/feature/amethyst_edified_tree.json',
+    'data/hexcasting/worldgen/feature/aventurine_edified_tree.json',
+    'data/hexcasting/worldgen/feature/citrine_edified_tree.json',
+    'data/hexcasting/recipe/staff/edified.json',
+    'data/hexcasting/recipe/staff/quenched.json',
+    'data/hexcasting/recipe/staff/mindsplice.json',
+    'data/hexcasting/recipe/thought_knot.json',
+    'data/hexcasting/recipe/jeweler_hammer.json',
+    'data/hexcasting/recipe/patchi_book.json',
+    'data/hexcasting/loot_table/grant_patchi_book.json',
+    'data/hexcasting/advancement/grant_patchi_book.json',
+    'data/hexcasting/modonomicon/books/thehexbook/theme.json',
+    'data/hexcasting/advancement/aaa_wasteful_cast.json',
+    'data/hexcasting/advancement/aab_big_cast.json',
+    'data/hexcasting/advancement/creative_unlocker.json',
+    'data/hexcasting/recipe/lens.json',
+    'data/hexcasting/recipe/default_colorizer.json',
+    'data/hexcasting/recipe/uuid_colorizer.json',
+    'data/hexcasting/recipe/sub_sandwich.json',
+    'data/hexcasting/recipe/pride_colorizer_agender.json',
+    'data/hexcasting/recipe/pride_colorizer_aroace.json',
+    'data/hexcasting/recipe/pride_colorizer_aromantic.json',
+    'data/hexcasting/recipe/pride_colorizer_asexual.json',
+    'data/hexcasting/recipe/pride_colorizer_bisexual.json',
+    'data/hexcasting/recipe/pride_colorizer_demiboy.json',
+    'data/hexcasting/recipe/pride_colorizer_demigirl.json',
+    'data/hexcasting/recipe/pride_colorizer_gay.json',
+    'data/hexcasting/recipe/pride_colorizer_genderfluid.json',
+    'data/hexcasting/recipe/pride_colorizer_genderqueer.json',
+    'data/hexcasting/recipe/pride_colorizer_intersex.json',
+    'data/hexcasting/recipe/pride_colorizer_lesbian.json',
+    'data/hexcasting/recipe/pride_colorizer_nonbinary.json',
+    'data/hexcasting/recipe/pride_colorizer_pansexual.json',
+    'data/hexcasting/recipe/pride_colorizer_plural.json',
+    'data/hexcasting/recipe/pride_colorizer_transgender.json',
+    'data/hexcasting/recipe/pride_colorizer_pansexual_fallback.json',
+    'data/hexcasting/tags/block/impeti.json',
+    'data/hexcasting/tags/block/directrices.json',
+    'data/hexcasting/tags/block/brainswept_circle_components.json',
+    'data/hexcasting/tags/item/impeti.json',
+    'data/hexcasting/tags/item/directrices.json',
+    'data/hexcasting/tags/item/brainswept_circle_components.json',
+
+    'data/neoforge/data_maps/block/transformables.json',
+    'data/hexcasting/tags/item/edified_planks.json',
+    'data/hexcasting/loot_table/blocks/edified_log.json',
+    'data/hexcasting/loot_table/blocks/edified_log_amethyst.json',
+    'data/hexcasting/loot_table/blocks/edified_log_aventurine.json',
+    'data/hexcasting/loot_table/blocks/edified_log_citrine.json',
+    'data/hexcasting/loot_table/blocks/edified_log_purple.json',
+    'data/hexcasting/loot_table/blocks/stripped_edified_log.json',
+    'data/hexcasting/loot_table/blocks/edified_wood.json',
+    'data/hexcasting/loot_table/blocks/stripped_edified_wood.json',
+    'data/hexcasting/loot_table/blocks/edified_planks.json',
+    'data/hexcasting/loot_table/blocks/edified_panel.json',
+    'data/hexcasting/loot_table/blocks/edified_tile.json',
+    'data/hexcasting/loot_table/blocks/amethyst_edified_leaves.json',
+    'data/hexcasting/loot_table/blocks/aventurine_edified_leaves.json',
+    'data/hexcasting/loot_table/blocks/citrine_edified_leaves.json',
+    'data/hexcasting/recipe/edified_planks.json',
+    'data/hexcasting/recipe/edified_wood.json',
+    'data/hexcasting/recipe/stripped_edified_wood.json',
+    'data/hexcasting/recipe/edified_panel.json',
+    'data/hexcasting/recipe/edified_tile.json',
+    'data/hexcasting/tags/block/edified_logs.json',
+    'data/hexcasting/tags/item/edified_logs.json',
+    'data/minecraft/tags/block/logs_that_burn.json',
+    'data/minecraft/tags/item/logs_that_burn.json',
+    'data/minecraft/tags/block/leaves.json',
+    'data/minecraft/tags/item/leaves.json',
+    'data/minecraft/tags/block/planks.json',
+    'data/minecraft/tags/item/planks.json',
+    'data/minecraft/tags/block/mineable/axe.json',
+    'data/minecraft/tags/block/mineable/hoe.json',
+
+    'data/hexcasting/recipe/dynamicseal_focus.json',
+    'data/hexcasting/recipe/dynamicseal_spellbook.json',
+    'data/hexcasting/tags/item/seal_materials.json',
+    'data/hexcasting/tags/item/pans.json',
+    'data/hexcasting/tags/hexcasting/action/can_start_enlighten.json',
+    'data/minecraft/tags/item/pickaxes.json',
+    'data/minecraft/tags/item/wooden_pressure_plates.json',
+    'data/minecraft/tags/block/unstable_bottom_center.json',
+    'data/minecraft/tags/block/crystal_sound_blocks.json',
+    'data/forge/tags/item/dusts/amethyst.json',
+    'data/forge/tags/item/gems.json',
+    'data/create/tags/block/brittle.json',
+    'data/hexcasting/recipe/spellbook.json',
+    'data/hexcasting/recipe/abacus.json',
+    'data/hexcasting/recipe/cypher.json',
+    'data/hexcasting/recipe/trinket.json',
+    'data/hexcasting/recipe/artifact.json',
+    'data/hexcasting/tags/hexcasting/action/requires_enlightenment.json',
+    'data/hexcasting/tags/hexcasting/action/per_world_pattern.json',
+    'data/hexcasting/advancement/lore.json',
+    'data/hexcasting/advancement/lore/experiment2.json',
+    'data/hexcasting/advancement/lore/cardamom1.json',
+    'data/hexcasting/advancement/lore/cardamom2.json',
+    'data/hexcasting/advancement/lore/experiment1.json',
+    'data/hexcasting/advancement/lore/cardamom3.json',
+    'data/hexcasting/advancement/lore/inventory.json',
+    'data/hexcasting/advancement/lore/cardamom4.json',
+    'data/hexcasting/advancement/lore/cardamom5.json',
+    'data/hexcasting/advancement/root.json',
+    'data/hexcasting/advancement/y_u_no_cast_angy.json',
+    'data/hexcasting/advancement/opened_eyes.json',
+    'data/hexcasting/advancement/enlightenment.json',
+    'data/hexcasting/tags/item/grants_root_advancement.json',
+    'data/hexcasting/damage_type/overcast.json',
+    'data/hexcasting/tags/item/staves.json',
+    'data/hexcasting/tags/item/phial_base.json',
+    'data/hexcasting/tags/block/hex_unbreakable.json',
+    'data/hexcasting/tags/block/cheap_to_break_block.json',
+    'data/hexcasting/tags/block/water_plants.json',
+    'data/hexcasting/tags/entity_type/cannot_teleport.json',
+    'data/hexcasting/tags/entity_type/sticky_teleporters.json',
+    'data/hexcasting/recipe/staff/oak.json',
+    'data/hexcasting/recipe/staff/spruce.json',
+    'data/hexcasting/recipe/staff/birch.json',
+    'data/hexcasting/recipe/staff/jungle.json',
+    'data/hexcasting/recipe/staff/acacia.json',
+    'data/hexcasting/recipe/staff/dark_oak.json',
+    'data/hexcasting/recipe/staff/crimson.json',
+    'data/hexcasting/recipe/staff/warped.json',
+    'data/hexcasting/recipe/staff/mangrove.json',
+    'data/hexcasting/recipe/staff/cherry.json',
+    'data/hexcasting/recipe/staff/bamboo.json',
+
+    'data/hexcasting/recipe/focus.json',
+    'data/hexcasting/recipe/focus_rotated.json',
+    'data/hexcasting/recipe/ancient_colorizer.json',
+    'data/hexcasting/recipe/dye_colorizer_black.json',
+    'data/hexcasting/recipe/dye_colorizer_blue.json',
+    'data/hexcasting/recipe/dye_colorizer_brown.json',
+    'data/hexcasting/recipe/dye_colorizer_cyan.json',
+    'data/hexcasting/recipe/dye_colorizer_gray.json',
+    'data/hexcasting/recipe/dye_colorizer_green.json',
+    'data/hexcasting/recipe/dye_colorizer_light_blue.json',
+    'data/hexcasting/recipe/dye_colorizer_light_gray.json',
+    'data/hexcasting/loot_table/blocks/akashic_record.json',
+    'data/hexcasting/loot_table/blocks/akashic_bookshelf.json',
+    'data/hexcasting/loot_table/blocks/akashic_ligature.json',
+    'data/hexcasting/loot_table/blocks/quenched_allay.json',
+    'data/hexcasting/recipe/brainsweep/akashic_record.json',
+    'data/hexcasting/recipe/brainsweep/budding_amethyst.json',
+    'data/hexcasting/recipe/akashic_bookshelf.json',
+    'data/hexcasting/recipe/akashic_ligature.json',
+    'data/hexcasting/recipe/scroll.json',
+    'data/hexcasting/recipe/scroll_small.json',
+    'data/hexcasting/recipe/scroll_medium.json',
+    'data/hexcasting/recipe/dye_colorizer_lime.json',
+    'data/hexcasting/recipe/dye_colorizer_magenta.json',
+    'data/hexcasting/recipe/dye_colorizer_orange.json',
+    'data/hexcasting/recipe/dye_colorizer_pink.json',
+    'data/hexcasting/recipe/dye_colorizer_purple.json',
+    'data/hexcasting/recipe/dye_colorizer_red.json',
+    'data/hexcasting/recipe/dye_colorizer_white.json',
+    'data/hexcasting/recipe/dye_colorizer_yellow.json',
+    'data/minecraft/tags/damage_type/bypasses_armor.json',
+    'data/minecraft/tags/damage_type/bypasses_effects.json',
+    'data/minecraft/tags/damage_type/bypasses_shield.json',
+    'data/minecraft/tags/damage_type/no_knockback.json'
+] as Set
+
+sourceSets.main.resources {
+    // Include resources generated by data generators.
+    setSrcDirs([rootProject.file('Common/src/main/resources'), file('src/main/resources'),
+                rootProject.file('Common/src/generated/resources'), file('src/generated/resources')])
+
+    // Exclude common development only resources from finalized outputs
+    // Historical providers are absent until the NeoForge platform layer is ported.
+    // Keep the descriptors on disk, but do not package broken service entries.
+    exclude("META-INF/services/at.petrak.hexcasting.xplat.*")
+    // Restore data families with their registries/serializers; old loot and
+    // recipes currently prevent world startup (including Patchouli references).
+    exclude { entry ->
+        !entry.directory && entry.path.startsWith('data/') && !portedDataPaths.contains(entry.path) &&
+            !entry.path.startsWith('data/hexcasting/advancement/recipes/') &&
+            !entry.path.startsWith('data/hexcasting/recipe/brewing/') &&
+            !entry.path.startsWith('data/hexcasting/loot_modifiers/') &&
+            !entry.path.startsWith('data/neoforge/loot_modifiers/') &&
+            entry.path != 'data/hexcasting/loot_table/random_scroll.json' &&
+            entry.path != 'data/hexcasting/loot_table/random_cypher.json' &&
+            entry.path != 'data/hexcasting/loot_table/inject/amethyst_cluster.json'
+    }
+    exclude("**/*.bbmodel") // BlockBench project files
+    exclude("**/.cache", "**/.cache/**") // datagen cache files
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = rootProject.file(providers.gradleProperty('hexLocalMaven').getOrElse('.local-maven')) } }
+        filter { includeModule('com.klikli_dev', 'modonomicon-26.3-neoforge') }
+    }
+    mavenCentral()
+    maven { url = "https://thedarkcolour.github.io/KotlinForForge/" }
+    maven { url = "https://maven.theillusivec4.top/" }
+    maven { url = "https://maven.blamejared.com/" }
+    maven { url = "https://www.cursemaven.com" }
+    // Add here additional repositories if required by some of the dependencies below.
+}
+
+base {
+    archivesName = mod_id
+}
+
+// Mojang ships Java 25 to end users in 26.3, so mods should target Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+kotlin {
+    jvmToolchain(25)
+
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
+        moduleName = 'hexcasting'
+    }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile).configureEach {
+    jvmTargetValidationMode.set(
+        org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode.ERROR
+    )
+}
+
+evaluationDependsOn(':Common')
+def commonSources = project(':Common').sourceSets.main
+def commonBuild = project(':Common').layout.buildDirectory.get().asFile.toPath()
+def hexMain = sourceSets.named('main')
+hexMain.configure { kotlin.setSrcDirs(['src/main/java']) }
+tasks.named('compileKotlin') {
+    source(hexMain.map { it.java })
+    friendPaths.from(commonSources.output.classesDirs)
+}
+sourceSets.test {
+    java.setSrcDirs([rootProject.file('src/test/java')])
+    kotlin.setSrcDirs([rootProject.file('src/test/kotlin'), rootProject.file('src/test/java')])
+    resources.setSrcDirs([rootProject.file('src/test/resources')])
+}
+tasks.named('compileTestKotlin') {
+    source(sourceSets.named('test').map { it.java })
+    friendPaths.from(commonSources.output.classesDirs)
+}
+
+// Package the common module map separately while preserving the compiler's JVM
+// module name and all original top-level facade and internal member names.
+tasks.named('jar', Jar) {
+    destinationDirectory = rootProject.layout.buildDirectory.dir('libs')
+    from(commonSources.output.classesDirs) {
+        rename('hexcasting.kotlin_module', 'hexcasting-common.kotlin_module')
+    }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+// Optional automated client input fixture; never included in the release JAR.
+sourceSets {
+    castingSmoke {
+        java.setSrcDirs([rootProject.file('src/castingSmoke/java')])
+        kotlin.setSrcDirs([rootProject.file('src/castingSmoke/kotlin')])
+        resources.setSrcDirs([rootProject.file('src/castingSmoke/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+    castingProbe {
+        java.setSrcDirs([rootProject.file('src/castingProbe/java')])
+        kotlin.setSrcDirs([rootProject.file('src/castingProbe/kotlin')])
+        resources.setSrcDirs([rootProject.file('src/castingProbe/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.castingSmoke.output + sourceSets.main.compileClasspath
+    }
+}
+// Independently compiled consumer uses the actual production JAR, not main output directories.
+sourceSets {
+    baubleContract {
+        java.setSrcDirs([rootProject.file('src/baubleContract/java')])
+        kotlin.setSrcDirs([rootProject.file('src/baubleContract/kotlin')])
+        resources.setSrcDirs([rootProject.file('src/baubleContract/resources')])
+        compileClasspath += files(tasks.named('jar')) + sourceSets.main.compileClasspath.filter { f ->
+            !f.toPath().startsWith(commonBuild) && !['curios', 'jei', 'pehkui'].any { f.name.toLowerCase().contains(it) }
+        }
+    }
+}
+tasks.named('compileBaubleContractJava').configure { dependsOn tasks.named('jar') }
+sourceSets {
+    castingContract {
+        java.setSrcDirs([rootProject.file('src/castingContract/java')])
+        kotlin.setSrcDirs([rootProject.file('src/castingContract/kotlin')])
+        resources.setSrcDirs([rootProject.file('src/castingContract/resources')])
+        compileClasspath += files(tasks.named('jar')) + sourceSets.main.compileClasspath.filter { f ->
+            !f.toPath().startsWith(commonBuild) && !['curios', 'jei', 'pehkui'].any { f.name.toLowerCase().contains(it) }
+        }
+    }
+}
+tasks.named('compileCastingContractJava').configure { dependsOn tasks.named('jar') }
+configurations.named('castingSmokeCompileOnly') {
+    extendsFrom(configurations.compileOnly)
+}
+
+def smokeJarServerProfile = providers.gradleProperty('smokeJarServerGameDirectory').getOrElse('smoke/jar-server')
+def smokeJarServerGameDir = layout.buildDirectory.dir(smokeJarServerProfile).get().asFile
+def smokeJarClientProfile = providers.gradleProperty('smokeJarClientGameDirectory').getOrElse('smoke/jar-client')
+def smokeJarClientGameDir = layout.buildDirectory.dir(smokeJarClientProfile).get().asFile
+
+neoForge {
+    // Specify the version of NeoForge to use.
+    version = project.neo_version
+
+    // This line is optional. Access Transformers are automatically detected
+    // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    // Default run configurations.
+    // These can be tweaked, removed, or duplicated as needed.
+    runs {
+        // Isolated smoke directories; no normal development saves are touched.
+        smokeClient {
+            client()
+            if (providers.gradleProperty("particlePacketSmoke").isPresent()) systemProperty "hexcasting.smoke.particlePacket", "true"
+            if (providers.gradleProperty("scrollPaperSmoke").isPresent()) systemProperty "hexcasting.smoke.scrollPaper", "true"
+            if (providers.gradleProperty("decorStoneSmoke").isPresent()) systemProperty "hexcasting.smoke.decorStone", "true"
+            if (providers.gradleProperty("quenchedDecorSmoke").isPresent()) systemProperty "hexcasting.smoke.quenchedDecor", "true"
+            if (providers.gradleProperty("lensSmoke").isPresent()) systemProperty "hexcasting.smoke.lens", "true"
+            if (providers.gradleProperty("circleDirectrixSmoke").isPresent()) systemProperty "hexcasting.smoke.circleDirectrices", "true"
+            if (providers.gradleProperty("circleGlyphSmoke").isPresent()) systemProperty "hexcasting.smoke.circleGlyphs", "true"
+            if (providers.gradleProperty("circleQuerySmoke").isPresent()) systemProperty "hexcasting.smoke.circleQueries", "true"
+            if (providers.gradleProperty("circleSmoke").isPresent()) systemProperty "hexcasting.smoke.circles", "true"
+            if (providers.gradleProperty("circleRestartSmoke").isPresent()) systemProperty "hexcasting.smoke.circleRestart", "true"
+            if (providers.gradleProperty("curiosFundedSpellSmoke").isPresent()) systemProperty "hexcasting.smoke.curiosFundedSpell", "true"
+            if (providers.gradleProperty("curiosLensSmoke").isPresent()) systemProperty "hexcasting.smoke.curiosLens", "true"
+            if (providers.gradleProperty("loreSmoke").isPresent()) systemProperty "hexcasting.smoke.lore", "true"
+            if (providers.gradleProperty("brainsweepPersistenceSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.brainPersist", "true" }
+            if (providers.gradleProperty("brainsweepReconnectSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.brainReconnect", "true" }
+            if (providers.gradleProperty("brainsweepSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.brainsweep", "true" }
+            if (providers.gradleProperty("akashicVisualSmoke").isPresent()) systemProperty "hexcasting.smoke.akashicVisual", "true"
+            if (providers.gradleProperty("akashicRangeSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.akashic", "true"; systemProperty "hexcasting.smoke.akashicRange", "true" }
+            if (providers.gradleProperty("akashicSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.akashic", "true" }
+            if (providers.gradleProperty("scrollSmoke").isPresent()) systemProperty "hexcasting.smoke.scroll", "true"
+            if (providers.gradleProperty("guiPatternSmoke").isPresent()) systemProperty "hexcasting.smoke.guiPatterns", "true"
+            if (providers.gradleProperty("spiralSmoke").isPresent()) systemProperty "hexcasting.smoke.spirals", "true"
+            if (providers.gradleProperty("packagedSmoke").isPresent()) systemProperty "hexcasting.smoke.packaged", "true"
+            if (providers.gradleProperty("arithmeticSmoke").isPresent()) systemProperty "hexcasting.smoke.arithmetic", "true"
+            if (providers.gradleProperty("perWorldGivePickupSmoke").isPresent()) systemProperty "hexcasting.smoke.perWorldGivePickup", "true"
+            if (providers.gradleProperty("perWorldGiveAllPickupSmoke").isPresent()) { systemProperty "hexcasting.smoke.perWorldGivePickup", "true"; systemProperty "hexcasting.smoke.perWorldGiveAllPickup", "true" }
+            if (providers.gradleProperty("smokeLifecycleDiagnostics").isPresent()) systemProperty "hexcasting.smoke.lifecycleDiagnostics", "true"
+            if (providers.gradleProperty("persistentScrollClientSmoke").isPresent()) systemProperty "hexcasting.smoke.persistentScrollClient", "true"
+            if (providers.gradleProperty("persistentScrollContainerSmoke").isPresent()) systemProperty "hexcasting.smoke.persistentScrollContainer", "true"
+            if (providers.gradleProperty("persistentWorldClientSmoke").isPresent()) systemProperty "hexcasting.smoke.persistentWorldClient", "true"
+            if (providers.gradleProperty("guidebookKeybindSmoke").isPresent()) systemProperty "hexcasting.smoke.guidebookKeybind", "true"
+            if (providers.gradleProperty("guidebookParitySmoke").isPresent()) systemProperty "hexcasting.smoke.guidebookParity", "true"
+            if (providers.gradleProperty("inlineVisualSmoke").isPresent()) systemProperty "hexcasting.smoke.inlineVisual", "true"
+            if (providers.gradleProperty("guidebookLocaleSweepSmoke").isPresent()) systemProperty "hexcasting.smoke.guidebookLocaleSweep", "true"
+            if (providers.gradleProperty("guidebookVisualSmoke").isPresent()) systemProperty "hexcasting.smoke.guidebookVisual", "true"
+            if (providers.gradleProperty("persistentWorldStartPhase").isPresent()) systemProperty "hexcasting.smoke.persistentWorldStartPhase", providers.gradleProperty("persistentWorldStartPhase").get()
+            if (providers.gradleProperty("smokeClientUsername").isPresent()) programArguments.addAll "--username", providers.gradleProperty("smokeClientUsername").get()
+            if (providers.gradleProperty("entitySmoke").isPresent()) systemProperty "hexcasting.smoke.entity", "true"
+            if (providers.gradleProperty("smokeWorldSeed").isPresent()) systemProperty "hexcasting.smoke.worldSeed", providers.gradleProperty("smokeWorldSeed").get()
+            if (providers.gradleProperty("decorSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.decor", "true" }
+            if (providers.gradleProperty("edifyVisualSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.edifyVisual", "true" }
+            if (providers.gradleProperty("edifySmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.edify", "true" }
+            if (providers.gradleProperty("storageSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.storage", "true" }
+            if (providers.gradleProperty("woodStaffSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.woodStaff", "true" }
+            if (providers.gradleProperty("growthSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.growth", "true" }
+            if (providers.gradleProperty("flightSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.flight", "true" }
+            if (providers.gradleProperty("sentinelSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.sentinel", "true" }
+            if (providers.gradleProperty("sentinelReconnectSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.sentinelReconnect", "true" }
+            if (providers.gradleProperty("greatSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.great", "true" }
+            if (providers.gradleProperty("entityIotaSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.entityIota", "true" }
+            if (providers.gradleProperty("utilitySmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.utility", "true" }
+            if (providers.gradleProperty("phialSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.phial", "true" }
+            if (providers.gradleProperty("potionSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.potion", "true" }
+            if (providers.gradleProperty("pehkuiSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.pehkui", "true" }
+            if (providers.gradleProperty("jeiSmoke").isPresent()) systemProperty "hexcasting.smoke.jei", "true"
+            if (providers.gradleProperty("jeiMediaFocusOnly").isPresent()) systemProperty "hexcasting.smoke.jeiMediaFocusOnly", "true"
+            if (providers.gradleProperty("jeiMediaRecipeSmoke").isPresent()) systemProperty "hexcasting.smoke.jeiMediaRecipe", "true"
+            if (providers.gradleProperty("jeiNavigationSmoke").isPresent()) systemProperty "hexcasting.smoke.jeiNavigation", "true"
+            if (providers.gradleProperty("jeiInteractionSmoke").isPresent()) systemProperty "hexcasting.smoke.jeiInteraction", "true"
+            def jeiSmokeAddress = providers.gradleProperty('jeiSmokeServerAddress')
+            if (jeiSmokeAddress.isPresent()) systemProperty 'hexcasting.smoke.serverAddress', jeiSmokeAddress.get()
+            if (providers.gradleProperty("pigmentSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.pigment", "true" }
+            if (providers.gradleProperty("fireSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.fire", "true" }
+            if (providers.gradleProperty("conjureSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.conjure", "true" }
+            if (providers.gradleProperty("blockEditingSmoke").isPresent()) { systemProperty "hexcasting.smoke.entity", "true"; systemProperty "hexcasting.smoke.blocks", "true" }
+            // Allow disposable one-off client profiles without reusing the shared smoke profile.
+            def smokeProfile = providers.gradleProperty('smokeGameDirectory').getOrElse('smoke/client')
+            gameDirectory = layout.buildDirectory.dir(smokeProfile)
+            def address = providers.gradleProperty('smokeServerAddress')
+            if (address.isPresent()) {
+                systemProperty 'hexcasting.smoke.serverAddress', address.get()
+                programArguments.addAll '--quickPlayMultiplayer', address.get()
+            }
+        }
+        smokeServer {
+            server()
+            if (providers.gradleProperty("componentDiskRestartSmoke").isPresent()) systemProperty "hexcasting.smoke.componentDiskRestart", "true"
+            if (providers.gradleProperty("impetusDiskSmoke").isPresent()) systemProperty "hexcasting.smoke.impetusDisk", "true"
+            if (providers.gradleProperty("persistentMultiplayerControl").isPresent()) systemProperty "hexcasting.smoke.persistentMultiplayerControl", "true"
+            if (providers.gradleProperty("circleRestartSmoke").isPresent()) systemProperty "hexcasting.smoke.circleRestart", "true"
+            if (providers.gradleProperty("lootSmoke").isPresent()) systemProperty "hexcasting.smoke.loot", "true"
+            if (providers.gradleProperty("scrollServerSmoke").isPresent()) systemProperty "hexcasting.smoke.scrollServer", "true"
+            if (providers.gradleProperty("castingVmArithmeticSmoke").isPresent()) systemProperty "hexcasting.smoke.castingVmArithmetic", "true"
+            if (providers.gradleProperty("castingVmArithmeticSmokeAuto").isPresent()) systemProperty "hexcasting.smoke.castingVmArithmeticAuto", "true"
+            if (providers.gradleProperty("perWorldGivePickupSmoke").isPresent()) systemProperty "hexcasting.smoke.perWorldGivePickup", "true"
+            if (providers.gradleProperty("perWorldGiveAllPickupSmoke").isPresent()) { systemProperty "hexcasting.smoke.perWorldGivePickup", "true"; systemProperty "hexcasting.smoke.perWorldGiveAllPickup", "true" }
+            if (providers.gradleProperty("scrollBreakDropSmoke").isPresent()) systemProperty "hexcasting.smoke.scrollBreakDrop", "true"
+            if (providers.gradleProperty("scrollDropRestartSmoke").isPresent()) systemProperty "hexcasting.smoke.scrollDropRestart", "true"
+            if (providers.gradleProperty("brainsweepSmoke").isPresent()) systemProperty "hexcasting.smoke.brainsweep", "true"
+            if (providers.gradleProperty("composterSmoke").isPresent()) systemProperty "hexcasting.smoke.composter", "true"
+            if (providers.gradleProperty("curiosFundedSpellSmoke").isPresent()) systemProperty "hexcasting.smoke.curiosFundedSpell", "true"
+            if (providers.gradleProperty("curiosLensSmoke").isPresent()) systemProperty "hexcasting.smoke.curiosLens", "true"
+            if (providers.gradleProperty("pehkuiSmoke").isPresent()) systemProperty "hexcasting.smoke.pehkui", "true"
+            if (providers.gradleProperty("traderSmoke").isPresent()) systemProperty "hexcasting.smoke.trader", "true"
+            // Keep one-off command/gameplay checks isolated from the shared server smoke worlds.
+            def smokeServerProfile = providers.gradleProperty('smokeServerGameDirectory').getOrElse('smoke/server')
+            gameDirectory = layout.buildDirectory.dir(smokeServerProfile)
+            programArgument '--nogui'
+            def port = providers.gradleProperty('smokeServerPort')
+            if (port.isPresent()) programArguments.addAll '--port', port.get()
+        }
+        smokeJarServer {
+            server()
+            if (providers.gradleProperty("verificationProbe").isPresent()) systemProperty "hexcasting.verification.enabled", "true"
+            loadedMods = []
+            if (providers.gradleProperty("traderSmoke").isPresent()) systemProperty "hexcasting.smoke.trader", "true"
+            if (providers.gradleProperty("lootSmoke").isPresent()) systemProperty "hexcasting.smoke.loot", "true"
+            if (providers.gradleProperty("brainsweepSmoke").isPresent()) systemProperty "hexcasting.smoke.brainsweep", "true"
+            if (providers.gradleProperty("composterSmoke").isPresent()) systemProperty "hexcasting.smoke.composter", "true"
+            // Keep packaged-JAR server worlds isolated when callers set the profile.
+            // The task below refuses to use a profile that already contains a world.
+            gameDirectory = layout.buildDirectory.dir(smokeJarServerProfile)
+            programArgument '--nogui'
+            def port = providers.gradleProperty('smokeServerPort')
+            if (port.isPresent()) programArguments.addAll '--port', port.get()
+        }
+        smokeJarClient {
+            client()
+            if (providers.gradleProperty('releaseCandidate').isPresent()) {
+                if (['verificationProbe', 'castingSmoke', 'gameplaySmokeJar', 'castingContract', 'baubleContract'].any { providers.gradleProperty(it).isPresent() }) {
+                    throw new GradleException('Release-candidate runs must not load verification/test addons.')
+                }
+                systemProperty 'neoforge.enableGameTest', 'false'
+            }
+            if (providers.gradleProperty("verificationProbe").isPresent()) { systemProperty "hexcasting.verification.enabled", "true"; systemProperty "hexcasting.smoke.particlePacket", "true" }
+            loadedMods = []
+            if (providers.gradleProperty("smokeClientUsername").isPresent()) programArguments.addAll "--username", providers.gradleProperty("smokeClientUsername").get()
+            // Run the packaged production JAR from a separate disposable profile. The Hex
+            // mod and optional runtime mods are staged there by prepareSmokeClient.
+            gameDirectory = layout.buildDirectory.dir(smokeJarClientProfile)
+            def address = providers.gradleProperty('smokeServerAddress')
+            if (address.isPresent()) {
+                programArguments.addAll '--quickPlayMultiplayer', address.get()
+            }
+        }
+        client {
+            client()
+            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // This run config launches GameTestServer and runs all registered gametests, then exits.
+        // By default, the server will crash when no gametests are provided.
+        // The gametest system is also enabled by default for other run configs under the /test command.
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (providers.gradleProperty("castingSmoke").isPresent()) {
+                systemProperty "hexcasting.smoke.gameTestFramework", "true"
+            }
+            // Keep GameTestServer worlds disposable and separate from the default development saves.
+            def smokeGameTestProfile = providers.gradleProperty('smokeGameTestGameDirectory').getOrElse('smoke/game-test-server')
+            gameDirectory = layout.buildDirectory.dir(smokeGameTestProfile)
+        }
+
+        data {
+            clientData()
+            // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
+            // gameDirectory = project.file('run-data')
+
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', rootProject.file('Common/src/generated/resources/').getAbsolutePath(), '--existing', rootProject.file('Common/src/main/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        // applies to all the run configs above
+        configureEach {
+            // Recommended logging data for a userdev environment
+            // The markers can be added/remove as needed separated by commas.
+            // "SCAN": For mods scan.
+            // "REGISTRIES": For firing of registry events.
+            // "REGISTRYDUMP": For getting the contents of all registries.
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+            // Recommended logging level for the console
+            // You can set various levels here.
+            // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        // define mod <-> source bindings
+        // these are used to tell the game which sources are for which mod
+        // multi mod projects should define one per mod
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(commonSources)
+            if (providers.gradleProperty("castingSmoke").isPresent()) sourceSet(sourceSets.castingSmoke)
+        }
+    }
+    unitTest {
+        enable()
+        testedMod = mods.hexcasting
+    }
+}
+
+// Sets up a dependency configuration called 'localRuntime'.
+// This configuration should be used instead of 'runtimeOnly' to declare
+// a dependency that will be present for runtime testing but that is
+// "optional", meaning it will not be pulled by dependents of this mod.
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+    // Dependency download-only configuration for the standalone Prism smoke profile.
+    codexSmokeRuntime
+    // Exercise the packaged mod with its Curios bridge present but the optional API absent.
+    if (providers.gradleProperty('noCuriosSmoke').isPresent()) {
+        runtimeClasspath.exclude group: 'top.theillusivec4.curios', module: 'curios-neoforge'
+    }
+    if (providers.gradleProperty('noPehkuiSmoke').isPresent()) {
+        runtimeClasspath.exclude group: 'curse.maven', module: 'pehkui-rebuilt-1639070'
+    }
+    if (providers.gradleProperty('noJeiSmoke').isPresent()) {
+        runtimeClasspath.exclude group: 'mezz.jei', module: 'jei-26.3-neoforge'
+    }
+}
+
+dependencies {
+    compileOnly('com.klikli_dev:modonomicon-26.3-neoforge:2.23.1') { transitive = false }
+    compileOnly project(':Common')
+    testImplementation files(commonSources.output)
+
+    // NeoForge's built-in GameTest framework is used only by castingSmoke fixtures.
+    castingSmokeCompileOnly "net.neoforged:testframework:${neo_version}"
+    // Test-only source classes carry Test Framework annotations and signatures;
+    // include the framework only when the smoke source set is requested.
+    if (providers.gradleProperty('castingSmoke').isPresent()) localRuntime "net.neoforged:testframework:${neo_version}"
+    castingSmokeCompileOnly 'top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3:api'
+    castingSmokeCompileOnly 'curse.maven:pehkui-rebuilt-1639070:8988595'
+    castingSmokeCompileOnly 'mezz.jei:jei-26.3-common-api:31.17.0.93'
+    castingSmokeCompileOnly 'mezz.jei:jei-26.3-neoforge-api:31.17.0.93'
+    testImplementation "net.neoforged:testframework:${neo_version}"
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'mezz.jei:jei-26.3-neoforge:31.17.0.93'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Use the published 26.3 runtime for development; it is not bundled in the release JAR.
+    implementation 'thedarkcolour:kotlinforforge-neoforge:6.4.0'
+    codexSmokeRuntime 'curse.maven:kotlin-for-forge-351264:9123340'
+    // Optional integrations use upstream APIs and real mods in disposable runs.
+    compileOnly 'top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3:api'
+    localRuntime 'top.theillusivec4.curios:curios-neoforge:17.0.0-beta.3+26.3'
+    compileOnly 'mezz.jei:jei-26.3-common-api:31.17.0.93'
+    compileOnly 'mezz.jei:jei-26.3-neoforge-api:31.17.0.93'
+    localRuntime 'mezz.jei:jei-26.3-neoforge:31.17.0.93'
+    // Pehkui Rebuilt preserves Pehkui's public API and has a published NeoForge 26.3 artifact.
+    compileOnly 'curse.maven:pehkui-rebuilt-1639070:8988595'
+    localRuntime 'curse.maven:pehkui-rebuilt-1639070:8988595'
+    // Example optional mod dependency with JEI
+    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
+    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
+    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
+    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
+    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+
+    // Example mod dependency using a mod jar from ./libs with a flat dir repository
+    // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
+    // The group id is ignored when searching -- in this case, it is "blank"
+    // implementation "blank:coolmod-${mc_version}:${coolmod_version}"
+
+    // Example mod dependency using a file as dependency
+    // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
+
+    // Example project dependency using a sister or child project:
+    // implementation project(":myproject")
+
+    // For more info:
+    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
+    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+}
+
+
+tasks.named('test', Test).configure {
+    systemProperty 'hexcasting.test.mainJavaClasses', layout.buildDirectory.dir('classes/java/main').get().asFile.absolutePath
+    systemProperty 'hexcasting.test.transformableOutput', layout.buildDirectory.file('edified-transformables.generated.json').get().asFile.absolutePath
+    useJUnitPlatform()
+}
+
+// This block of code expands all declared replace properties in the specified resource targets.
+// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into layout.buildDirectory.dir('generated/sources/modMetadata')
+}
+// Include the output of "generateModMetadata" as an input directory for the build
+// this works with both building through Gradle and the IDE.
+sourceSets.main.resources.srcDir generateModMetadata
+// To avoid having to run "generateModMetadata" manually, make it run on every project reload
+neoForge.ideSyncTask generateModMetadata
+
+// Example configuration to allow publishing using the maven-publish plugin
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+// Each server smoke invocation creates a new disposable world, even when the
+// Gradle configuration cache is reused. Never reopen a previous smoke save.
+// Separate disposable-client/server artifact: release JARs never contain the fixtures.
+tasks.register('castingSmokeJar', Jar).configure {
+    group = 'verification'
+    description = 'Builds a non-release Hex Casting JAR with development-only live smoke fixtures.'
+    archiveClassifier = 'casting-smoke'
+    dependsOn tasks.named('classes'), tasks.named('castingSmokeClasses')
+    from sourceSets.main.output
+    from(commonSources.output.classesDirs) {
+        rename('hexcasting.kotlin_module', 'hexcasting-common.kotlin_module')
+    }
+    from sourceSets.castingSmoke.output
+}
+tasks.register('castingProbeJar', Jar).configure {
+    group = 'verification'
+    description = 'Separate test observer addon; leaves the production Hex Casting JAR unchanged.'
+    archiveClassifier = 'verification-probe'
+    dependsOn tasks.named('castingProbeClasses'), tasks.named('castingSmokeClasses')
+    from sourceSets.castingProbe.output
+    from(sourceSets.castingSmoke.output) {
+        include 'at/petrak/hexcasting/smoke/ParticlePacketClientSmoke*.class'
+        include 'at/petrak/hexcasting/smoke/StaffInputSmoke*.class'
+    }
+}
+tasks.register('baubleContractJar', Jar).configure {
+    group = 'verification'
+    description = 'Disposable public API consumer, independently compiled; never bundled into Hex.'
+    archiveClassifier = 'bauble-contract-consumer'
+    dependsOn tasks.named('baubleContractClasses')
+    from sourceSets.baubleContract.output
+}
+tasks.register('castingContractJar', Jar).configure {
+    group = 'verification'
+    description = 'Independent public casting-extension consumer; no Hex implementation bundled.'
+    archiveClassifier = 'casting-contract-consumer'
+    dependsOn tasks.named('castingContractClasses')
+    from sourceSets.castingContract.output
+}
+tasks.register('prepareSmokeJar', Sync).configure {
+    if (providers.gradleProperty('castingContract').isPresent()) from tasks.named('castingContractJar')
+    if (providers.gradleProperty('baubleContract').isPresent()) from tasks.named('baubleContractJar')
+    if (providers.gradleProperty('verificationProbe').isPresent()) from tasks.named('castingProbeJar')
+    if (providers.gradleProperty('gameplaySmokeJar').isPresent()) {
+        from tasks.named('castingSmokeJar')
+        dependsOn tasks.named('castingSmokeJar')
+    } else {
+        from tasks.named('jar')
+    }
+    into layout.buildDirectory.dir("${smokeJarServerProfile}/mods")
+}
+tasks.register('prepareSmokeClient', Sync).configure {
+    if (providers.gradleProperty('castingContract').isPresent()) from tasks.named('castingContractJar')
+    if (providers.gradleProperty('baubleContract').isPresent()) from tasks.named('baubleContractJar')
+    if (providers.gradleProperty('verificationProbe').isPresent()) from tasks.named('castingProbeJar')
+    group = 'verification'
+    description = 'Stages only the production JAR; ModDev supplies runtime dependencies and optional-exclusion flags on the launch classpath.'
+    from tasks.named('jar')
+    into layout.buildDirectory.dir("${smokeJarClientProfile}/mods")
+}
+def ownedSmokeBase = layout.buildDirectory.dir('smoke').get().asFile.canonicalPath + File.separator
+def ownedSmokeResumeRequested = providers.gradleProperty('ownedSmokeResume').isPresent()
+def ownedSmokeWorld = providers.gradleProperty('smokeServerWorld').orNull
+tasks.register('verifySmokeJarProfile') {
+    group = 'verification'
+    description = 'Refuses to reuse a packaged smoke-server profile that already contains a world.'
+    doLast {
+        def hasSavedWorld = smokeJarServerGameDir.exists() && smokeJarServerGameDir.listFiles()?.any { child ->
+            child.isDirectory() && ['level.dat', 'region', 'data'].any { new File(child, it).exists() }
+        }
+        if (hasSavedWorld) {
+            // Only explicitly owned, cleanly stopped disposable production fixtures may resume.
+            def marker = new File(smokeJarServerGameDir, 'owned-production-smoke.json')
+            def base = ownedSmokeBase
+            def owned = marker.isFile() ? new groovy.json.JsonSlurper().parse(marker) : [:]
+            def requestedWorld = ownedSmokeWorld
+            def allowed = ownedSmokeResumeRequested &&
+                smokeJarServerGameDir.canonicalPath.startsWith(base) &&
+                smokeJarServerGameDir.name.startsWith('particle-production-server-') &&
+                owned.kind == 'hexcasting-owned-production-fixture-v1' &&
+                owned.profile == smokeJarServerGameDir.canonicalPath &&
+                owned.world == requestedWorld && requestedWorld?.startsWith('particle-production-') &&
+                owned.lastCleanStop == true
+            if (!allowed) throw new GradleException("Refusing existing packaged world without exact owned fixture/clean-stop manifest: '${smokeJarServerGameDir}'.")
+        }
+    }
+}
+tasks.register('verifySmokeJarClientProfile') {
+    group = 'verification'
+    description = 'Refuses to reuse a packaged client profile that already contains a world.'
+    doLast {
+        def hasSavedWorld = smokeJarClientGameDir.exists() && smokeJarClientGameDir.listFiles()?.any { child ->
+            child.isDirectory() && ['level.dat', 'region', 'data'].any { new File(child, it).exists() }
+        }
+        if (hasSavedWorld) {
+            throw new GradleException("Refusing to reuse existing packaged client directory '${smokeJarClientGameDir}'. Set -PsmokeJarClientGameDirectory to a new path.")
+        }
+    }
+}
+tasks.named('prepareSmokeClient').configure {
+    dependsOn tasks.named('verifySmokeJarClientProfile')
+}
+tasks.named('prepareSmokeJar').configure {
+    dependsOn tasks.named('verifySmokeJarProfile')
+}
+tasks.named('runSmokeJarClient').configure {
+    classpathProvider.setFrom(configurations.runtimeClasspath)
+    dependsOn tasks.named('prepareSmokeClient')
+    gameDirectory.set(layout.buildDirectory.dir(smokeJarClientProfile))
+    // Allows a controlled client-runtime comparison without changing the Gradle JVM.
+    // Gradle itself may require a newer JDK than a supported game's bundled runtime.
+    def usePrismJava = providers.gradleProperty('smokePrismJava').isPresent()
+    if (usePrismJava) {
+        javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(25)
+            vendor = JvmVendorSpec.MICROSOFT
+        })
+    }
+    if (providers.gradleProperty('smokeMacFirstThread').isPresent() && System.getProperty('os.name').toLowerCase().contains('mac')) {
+        jvmArgs '-XstartOnFirstThread'
+    }
+}
+tasks.register('prepareCodexSmokeDependencies', Sync).configure {
+    group = 'verification'
+    description = 'Downloads standalone published dependencies for the authorized Prism smoke profile.'
+    from configurations.codexSmokeRuntime
+    into layout.buildDirectory.dir('codex-smoke-dependencies')
+}
+tasks.named('runSmokeJarServer').configure {
+    classpathProvider.setFrom(configurations.runtimeClasspath)
+    gameDirectory.set(layout.buildDirectory.dir(smokeJarServerProfile))
+    dependsOn tasks.named('prepareSmokeJar')
+}
+
+def smokeServerWorldName = providers.gradleProperty('smokeServerWorld').getOrNull()
+tasks.withType(JavaExec).matching { it.name in ['runSmokeServer', 'runSmokeJarServer'] }.configureEach {
+    def profile = name == 'runSmokeJarServer'
+        ? providers.gradleProperty('smokeJarServerGameDirectory').getOrElse('smoke/jar-server')
+        : providers.gradleProperty('smokeServerGameDirectory').getOrElse('smoke/server')
+    def propertiesFileProvider = layout.buildDirectory.file("${profile}/server.properties")
+    def worldName = smokeServerWorldName ?: 'smoke-' + UUID.randomUUID().toString()
+    doFirst {
+        // Smoke servers are offline, disposable test endpoints. The default
+        // whitelist and empty-server auto-pause otherwise reject/stop the
+        // test client before its input driver can start.
+        def propertiesFile = propertiesFileProvider.get().asFile
+        propertiesFile.parentFile.mkdirs()
+        def serverProperties = new Properties()
+        if (propertiesFile.exists()) propertiesFile.withInputStream { serverProperties.load(it) }
+        serverProperties.setProperty('online-mode', 'false')
+        serverProperties.setProperty('white-list', 'false')
+        serverProperties.setProperty('pause-when-empty-seconds', '0')
+        propertiesFile.withOutputStream { serverProperties.store(it, 'Disposable Hex Casting smoke server') }
+        args '--world', worldName
+        standardInput = System.in
+    }
+}
+
+apply from: rootProject.file('gradle/modonomicon-guide.gradle')
+
+tasks.named('processResources', ProcessResources).configure {
+    doLast {
+        // Git cannot track the empty generated resource directory in the qualified base archive.
+        // Preserve the content-addressed base JAR used by downstream build locks.
+        java.nio.file.Files.createDirectories(destinationDir.toPath().resolve('data/neoforge/loot_modifiers'))
+    }
+}

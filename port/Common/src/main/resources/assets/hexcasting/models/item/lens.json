@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "hexcasting:item/lens"
+  },
+  "display": {
+    "head": {
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "translation": [
+        -2.5,
+        0,
+        -8
+      ]
+    }
+  }
+}
