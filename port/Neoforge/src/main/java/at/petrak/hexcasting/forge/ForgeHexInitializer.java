@@ -87,13 +87,18 @@ public class ForgeHexInitializer {
                 || java.nio.file.Files.isDirectory(root.resolve("dimensions/minecraft/overworld/region"))
                 || java.nio.file.Files.isDirectory(root.resolve("region")));
         });
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> {
-            EntityIota.initPlayerUUIDs(event.getServer());
-            at.petrak.hexcasting.common.casting.PatternRegistryManifest.processRegistry(event.getServer().overworld());
-            at.petrak.hexcasting.common.casting.PatternRegistryManifest.restoreFixedDrawings(
-                event.getServer().overworld(), existingLevel.get());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartingEvent event) -> {
+            var overworld = event.getServer().overworld();
+            at.petrak.hexcasting.common.casting.PatternRegistryManifest.processRegistry(overworld);
+            at.petrak.hexcasting.common.casting.PatternRegistryManifest.reconcilePerWorldDrawings(overworld, existingLevel.get());
         });
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> EntityIota.initPlayerUUIDs(event.getServer()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent event) -> {
+            if (event.getPlayer() == null) {
+                var overworld = event.getPlayerList().getServer().overworld();
+                at.petrak.hexcasting.common.casting.PatternRegistryManifest.processRegistry(overworld);
+                at.petrak.hexcasting.common.casting.PatternRegistryManifest.reconcilePerWorldDrawings(overworld, true);
+            }
             event.sendRecipes(at.petrak.hexcasting.common.recipe.HexRecipeStuffRegistry.BRAINSWEEP_TYPE.get());
             var recipeManager = event.getPlayerList().getServer().getRecipeManager();
             var guidebookRecipes = new java.util.HashMap<net.minecraft.resources.Identifier, net.minecraft.world.item.crafting.Recipe<?>>();

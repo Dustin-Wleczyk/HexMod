@@ -1,30 +1,28 @@
 package at.petrak.hexcasting.server;
 
+import at.petrak.hexcasting.api.HexAPI;
 import at.petrak.hexcasting.api.casting.ActionRegistryEntry;
 import at.petrak.hexcasting.api.casting.math.EulerPathFinder;
 import at.petrak.hexcasting.api.casting.math.HexDir;
 import at.petrak.hexcasting.api.casting.math.HexPattern;
 import at.petrak.hexcasting.api.casting.math.HexSignature;
 import at.petrak.hexcasting.api.mod.HexTags;
-import at.petrak.hexcasting.api.utils.HexUtils;
 import at.petrak.hexcasting.common.lib.hex.HexActions;
-import at.petrak.hexcasting.common.lib.hex.HexSpecialHandlers;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Set;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.StreamSupport;
 
 /**
  * Maps angle sigs to resource locations and their preferred start dir so we can look them up in the main registry
@@ -95,62 +93,54 @@ public class ScrungledPatternsSave extends SavedData {
             });
     public static final net.minecraft.world.level.saveddata.SavedDataType<ScrungledPatternsSave> TYPE =
         new net.minecraft.world.level.saveddata.SavedDataType<>(
-            at.petrak.hexcasting.api.HexAPI.modLoc("per-world-patterns." + DATA_VERSION),
-            level -> createFromScratch(java.util.Objects.requireNonNull(level).getSeed()), ignored -> CODEC);
+            HexAPI.modLoc("per-world-patterns." + DATA_VERSION),
+            level -> new ScrungledPatternsSave(new HashMap<>()), ignored -> CODEC);
 
     public static ScrungledPatternsSave createFromScratch(long seed) {
-        var map = new HashMap<HexSignature, PerWorldEntry>();
-
-        var registry = HexActions.REGISTRY;
-
-        // TODO: this version of the code doesn't have overlap protection
-        // this means if some hilarious funny person makes a great spell that has the same shape as a normal spell
-        // there might be overlap.
-        // I'm going to file that under "don't do that"
-        // (the number literal phial incident won't happen though because we check for special handlers first now)
-        for (var key : registry.registryKeySet()) {
-            var entry = registry.getValue(key);
-            if (HexUtils.isOfTag(registry, key, HexTags.Actions.PER_WORLD_PATTERN)) {
-                var scrungledPat = EulerPathFinder.findAltDrawing(entry.prototype(), seed);
-                map.put(scrungledPat.getSignature(), new PerWorldEntry(key, scrungledPat.getOrientation(), false));
-            }
-        }
-
-        var out = new ScrungledPatternsSave(map);
-        out.setDirty();
-        return out;
+        return at.petrak.hexcasting.common.casting.PatternRegistryManifest.createPerWorldDrawings(seed);
     }
 
-    /** Add restored registrations to an older world without changing its other learned drawings. */
-    public static void restoreFixedDrawings(ServerLevel overworld, boolean existingWorld, Set<HexSignature> normalDrawings) {
-        var registry = HexActions.REGISTRY;
-        var restored = new ArrayList<ResourceKey<ActionRegistryEntry>>();
-        for (var holder : registry.getTagOrEmpty(LEGACY_FIXED_PER_WORLD)) {
-            if (holder.is(HexTags.Actions.PER_WORLD_PATTERN)) holder.unwrapKey().ifPresent(restored::add);
-        }
-        if (restored.isEmpty()) return;
+    public static ScrungledPatternsSave createFromScratch(long seed, Set<HexSignature> normalDrawings) {
+        var save = new ScrungledPatternsSave(new HashMap<>());
+        save.reconcile(seed, false, normalDrawings);
+        save.setDirty();
+        return save;
+    }
 
-        var prior = overworld.getDataStorage().get(TYPE);
-        var save = prior != null ? prior : open(overworld);
+    /** Fill gaps in an existing map without replacing canonical drawings or aliases. */
+    public void reconcile(long seed, boolean restoreLegacyAliases, Set<HexSignature> normalDrawings) {
+        var registry = HexActions.REGISTRY;
         var reserved = new HashSet<>(normalDrawings);
-        for (var key : restored) reserved.add(registry.getOrThrow(key).value().prototype().getSignature());
-        for (var key : restored) {
-            var fixed = registry.getOrThrow(key).value().prototype();
-            if (!save.reverseLookup.containsKey(key)) {
-                var seeded = EulerPathFinder.findAltDrawing(fixed, overworld.getSeed(),
-                    draw -> !reserved.contains(draw.getSignature()) && !save.lookup.containsKey(draw.getSignature()));
-                if (normalDrawings.contains(seeded.getSignature()) || save.lookup.containsKey(seeded.getSignature())) {
-                    at.petrak.hexcasting.api.HexAPI.LOGGER.warn("No free world-specific drawing for {}", key.identifier());
-                    continue;
-                }
-                save.lookup.put(seeded.getSignature(), new PerWorldEntry(key, seeded.getOrientation(), false));
-                save.reverseLookup.put(key, seeded.getSignature());
-                save.setDirty();
-            } else if (prior != null || !existingWorld) {
-                // A refreshed or newly created world already has the correct mapping.
+        for (var holder : registry.getTagOrEmpty(LEGACY_FIXED_PER_WORLD)) {
+            if (holder.is(HexTags.Actions.PER_WORLD_PATTERN)) {
+                reserved.add(holder.value().prototype().getSignature());
+            }
+        }
+
+        var keys = StreamSupport.stream(registry.getTagOrEmpty(HexTags.Actions.PER_WORLD_PATTERN).spliterator(), false)
+            .map(Holder::unwrapKey)
+            .flatMap(Optional::stream)
+            .sorted(Comparator.comparing(key -> key.identifier().toString()))
+            .toList();
+        for (var key : keys) {
+            if (reverseLookup.containsKey(key)) continue;
+
+            var holder = registry.getOrThrow(key);
+            var prototype = holder.value().prototype();
+            var drawing = EulerPathFinder.findAltDrawing(prototype, seed,
+                candidate -> !reserved.contains(candidate.getSignature()) && !lookup.containsKey(candidate.getSignature()));
+            var signature = drawing.getSignature();
+            if (reserved.contains(signature) || lookup.containsKey(signature)) {
+                HexAPI.LOGGER.warn("No free world-specific drawing for {}", key.identifier());
                 continue;
             }
-            if (existingWorld || prior != null) save.addFixedAlias(key, fixed, normalDrawings);
+
+            lookup.put(signature, new PerWorldEntry(key, drawing.getOrientation(), false));
+            reverseLookup.put(key, signature);
+            setDirty();
+            if (restoreLegacyAliases && holder.is(LEGACY_FIXED_PER_WORLD)) {
+                addFixedAlias(key, prototype, normalDrawings);
+            }
         }
     }
 

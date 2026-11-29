@@ -4,26 +4,34 @@ import at.petrak.hexcasting.api.casting.ActionRegistryEntry;
 import at.petrak.hexcasting.api.casting.iota.PatternIota;
 import at.petrak.hexcasting.api.casting.math.HexPattern;
 import at.petrak.hexcasting.api.mod.HexTags;
-import at.petrak.hexcasting.api.utils.HexUtils;
 import at.petrak.hexcasting.common.casting.PatternRegistryManifest;
 import at.petrak.hexcasting.common.lib.HexDataComponents;
 import at.petrak.hexcasting.common.lib.HexItems;
+import at.petrak.hexcasting.common.lib.hex.HexActions;
 import at.petrak.hexcasting.server.ScrungledPatternsSave;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.StreamSupport;
 
 public class ListPerWorldPatternsCommand {
+    private static final DynamicCommandExceptionType MISSING_DRAWINGS = new DynamicCommandExceptionType(
+        ids -> Component.translatable("command.hexcasting.pats.all.missing", ids));
+
     public static void add(LiteralArgumentBuilder<CommandSourceStack> cmd) {
         cmd.then(Commands.literal("perWorldPatterns")
             .requires(dp -> Commands.LEVEL_GAMEMASTERS.check(dp.permissions()))
@@ -62,7 +70,7 @@ public class ListPerWorldPatternsCommand {
 
     private static int list(CommandSourceStack source) {
 
-        var keys = at.petrak.hexcasting.common.lib.hex.HexActions.REGISTRY.registryKeySet();
+        var keys = HexActions.REGISTRY.registryKeySet();
         var listing = keys
             .stream()
             .sorted((a, b) -> compareResLoc(a.identifier(), b.identifier()))
@@ -83,46 +91,51 @@ public class ListPerWorldPatternsCommand {
         return keys.size();
     }
 
-    private static int giveAll(CommandSourceStack source, Collection<ServerPlayer> targets) {
-        if (!targets.isEmpty()) {
-            var ow = source.getLevel().getServer().overworld();
-            var save = ScrungledPatternsSave.open(ow);
-            Registry<ActionRegistryEntry> regi = at.petrak.hexcasting.common.lib.hex.HexActions.REGISTRY;
+    private static int giveAll(CommandSourceStack source, Collection<ServerPlayer> targets)
+        throws CommandSyntaxException {
+        if (targets.isEmpty()) return 0;
 
-            int count = 0;
-            for (var entry : regi.entrySet()) {
-                var key = entry.getKey();
-                if (HexUtils.isOfTag(regi, key, HexTags.Actions.PER_WORLD_PATTERN)) {
-                    var found = save.lookupReverse(key);
-                    var signature = found.getFirst();
-                    var startDir = found.getSecond().canonicalStartDir();
-                    var pat = new HexPattern(startDir, signature);
-
-                    var stack = new ItemStack(HexItems.SCROLL_LARGE.get());
-                    stack.set(HexDataComponents.ACTION.get(), key);
-                    stack.set(HexDataComponents.PATTERN.get(), pat);
-
-                    for (var player : targets) {
-                        var stackEntity = player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
-                        if (stackEntity != null) {
-                            stackEntity.setNoPickUpDelay();
-                            stackEntity.setThrower(player);
-                        }
-
-                        count++;
-                    }
-                }
+        var save = ScrungledPatternsSave.open(source.getLevel().getServer().overworld());
+        var keys = StreamSupport.stream(HexActions.REGISTRY.getTagOrEmpty(HexTags.Actions.PER_WORLD_PATTERN).spliterator(), false)
+            .map(Holder::unwrapKey)
+            .flatMap(Optional::stream)
+            .sorted((a, b) -> compareResLoc(a.identifier(), b.identifier()))
+            .toList();
+        var scrolls = new ArrayList<ItemStack>(keys.size());
+        var unresolved = new ArrayList<String>();
+        for (var key : keys) {
+            var drawing = save.lookupReverse(key);
+            if (drawing == null) {
+                unresolved.add(key.identifier().toString());
+                continue;
             }
+            var stack = new ItemStack(HexItems.SCROLL_LARGE.get());
+            stack.set(HexDataComponents.ACTION.get(), key);
+            stack.set(HexDataComponents.PATTERN.get(), new HexPattern(
+                drawing.getSecond().canonicalStartDir(), drawing.getFirst()));
+            scrolls.add(stack);
+        }
+        if (!unresolved.isEmpty()) {
+            throw MISSING_DRAWINGS.create(String.join(", ", unresolved));
+        }
 
-            int finalCount = count;
-            source.sendSuccess(() ->
-                Component.translatable("command.hexcasting.pats.all",
-                    finalCount,
-                    targets.size() == 1 ? targets.iterator().next().getDisplayName() : targets.size()),
-                true);
-            return count;
-        } else {
-            return 0;
+        for (var player : targets) {
+            for (var stack : scrolls) {
+                dropScroll(player, stack);
+            }
+        }
+
+        int count = scrolls.size() * targets.size();
+        source.sendSuccess(() -> Component.translatable("command.hexcasting.pats.all",
+            count, targets.size() == 1 ? targets.iterator().next().getDisplayName() : targets.size()), true);
+        return count;
+    }
+
+    private static void dropScroll(ServerPlayer player, ItemStack stack) {
+        var dropped = player.drop(stack.copy(), false, net.minecraft.util.Prediction.SERVER_ONLY);
+        if (dropped != null) {
+            dropped.setNoPickUpDelay();
+            dropped.setThrower(player);
         }
     }
 
@@ -142,11 +155,7 @@ public class ListPerWorldPatternsCommand {
                 true);
 
             for (var player : targets) {
-                var stackEntity = player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
-                if (stackEntity != null) {
-                    stackEntity.setNoPickUpDelay();
-                    stackEntity.setThrower(player);
-                }
+                dropScroll(player, stack);
             }
 
             return targets.size();

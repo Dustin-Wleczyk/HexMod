@@ -16,14 +16,60 @@ For a dedicated server, run the matching NeoForge installer in a fresh profile, 
 
 Use a **JDK 25** and put **Python 3** on your path as `python3` for guide generation. The Gradle wrapper downloads the build tools. The NeoForge build resolves the Modonomicon compile dependency from this checkout’s local Maven directory.
 
-On a fresh checkout, place the JAR and POM for `com.klikli_dev:modonomicon-26.3-neoforge:2.23.1` under `.local-maven/com/klikli_dev/modonomicon-26.3-neoforge/2.23.1/`, using their Maven filenames. The internal HexPort build-input kit contains both files under the same paths in its `maven/` directory. On macOS or Linux, run `shasum -a 256 -c build-inputs.sha256` from the build root to check the files against the [build-input checksums](build-inputs.sha256). [Modonomicon Maven setup](https://klikli-dev.github.io/modonomicon/docs/getting-started/maven-dependencies)
+For the base or the complete addon set, make fresh sibling checkouts of the
+desired port revisions. Use their release commits when reproducing a pack.
+The source directory should contain `HexMod/port` and the selected addon
+repositories, with the directory names matching the fork names. Include the
+producer repositories required by the consumers' dependency and provider locks.
 
-Run the wrapper from the repository root.
+From the parent of the source directory, run this with Python 3.10+, curl, and
+JDK 25. Use fresh paths to verify the build without existing caches.
 
 ```sh
-./gradlew jar
+export GRADLE_USER_HOME="$PWD/build-state/gradle"
+python3 sources/HexMod/port/tools/bootstrap_addons.py \
+    --sources sources --maven build-state/maven --output build-state/release --runtime
 ```
 
-On Windows, use `gradlew.bat jar`. The build writes the installable JAR to `build.nosync/libs/hexcasting-1.0.0.jar`. Run `./gradlew test` for the base test suite.
+The script obtains pinned public inputs, runs each repository's wrapper in
+dependency order, and verifies SHA-256 against the consumer locks before
+building each consumer. It constructs local Maven descriptors for the source
+exports and the two jar-only platform inputs. The output includes each
+wrapper's log, the installable JARs and their checksums. Use `--runtime` for
+the complete pack's five publisher dependencies.
+
+To rebuild Hex Casting after preparing the inputs, run
+`./gradlew :jar test -PhexLocalMaven=/absolute/path/to/build-state/maven`
+from `HexMod/port`. The installable base JAR is
+`build.nosync/libs/hexcasting-1.0.0.jar`.
 
 The port packages the [original Hex Casting MIT notice](Neoforge/src/main/resources/META-INF/hexcasting/LICENSE.txt) in the gameplay JAR.
+
+## Shared addon drawings
+
+Hex Casting resolves shared ordinary drawings consistently across sessions. The
+historical drawing still works for its legacy action when that action is present
+and its preferred owner is absent.
+
+| Historical drawing | Preferred action | Other drawable actions |
+|---|---|---|
+| `eeewdw` | HexGloop Conjure Tasty Treat | Hexical Conjure Gummy `eeewdww` |
+| `aaqqadaqwqa` | Hexpose Enchantment Compatibility | Hexical Absorb Arm `aaqqadaqwqad` |
+| `waaqqqqqe` | HexGloop Read Pendant | Lapisworks Read Necklace `waaqqqqqeww` |
+| `wadeeeeeq` | HexGloop Write Pendant | Lapisworks Write Necklace `wadeeeeeqww`, ComplexHex Inverse Hyperbolic Cosine `wadeeeeeqw` |
+| `qqqqqeqeeeee` | Hex Casting lenient block comparison | |
+| `qwaeawqaqded` | Ephemera stack size | HexGloop Inventorty Item Type `qwaeawqaqdedw` |
+| `wdwaw` | Hex Casting type inequality | HexTweaks Pebbles' Purification `wdwaww` |
+| `qwawqwadadwewdwe` | Hex Casting strict block comparison | |
+
+The alternate uses the action's existing starting direction. If an old mixed-pack
+spell uses a shared drawing for an alternate action, update that spell to use the
+alternate drawing. Hexpose retains precedence for `ddew` and `wawaw`.
+
+## Per-world spell scrolls
+
+When a saved world gains addons, Hex Casting assigns drawings to newly
+registered per-world actions and retains previously learned drawings and
+legacy aliases. Operators can issue the current set with
+`/hexcasting perWorldPatterns giveAll [targets]`. The command reports any
+unresolved action IDs before issuing scrolls.
