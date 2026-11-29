@@ -19,14 +19,12 @@ import net.minecraft.server.level.ServerLevel;
 import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
+import java.util.HashMap;
+import java.util.Map;
 
 // Now an internal-only class used to do final processing on the registered stuff
 public class PatternRegistryManifest {
-    private static final ConcurrentMap<HexSignature, ResourceKey<ActionRegistryEntry>> NORMAL_ACTION_LOOKUP =
-        new ConcurrentHashMap<>();
+    private static volatile Map<HexSignature, ResourceKey<ActionRegistryEntry>> normalActionLookup = Map.of();
 
     /**
      * Process the registry!
@@ -41,7 +39,7 @@ public class PatternRegistryManifest {
     //
     // Client is passed in currently for no reason, again will be required for shape-matching
     public static void processRegistry(@Nullable ServerLevel overworld) {
-        NORMAL_ACTION_LOOKUP.clear();
+        var lookup = new HashMap<HexSignature, ResourceKey<ActionRegistryEntry>>();
         int perWorldActionCount = 0;
 
         var registry = HexActions.REGISTRY;
@@ -52,30 +50,52 @@ public class PatternRegistryManifest {
 
             if (!HexUtils.isOfTag(registry, key, HexTags.Actions.PER_WORLD_PATTERN)) {
                 var signature = entry.prototype().getSignature();
-                var old = NORMAL_ACTION_LOOKUP.get(signature);
-                if (old != null) {
-                    boolean oldFallback = HexUtils.isOfTag(registry, old, HexTags.Actions.DRAWING_FALLBACK);
-                    boolean newFallback = HexUtils.isOfTag(registry, key, HexTags.Actions.DRAWING_FALLBACK);
-                    if (newFallback && !oldFallback) continue;
-                    if (oldFallback == newFallback) {
-                        HexAPI.LOGGER.warn("Inserted %s which has same signature as %s, overriding it.".formatted(key, old));
-                    }
+                addDrawing(lookup, signature, key);
+                var compatibility = OrdinaryDrawingDispatch.compatibilityDrawing(key.identifier(), signature);
+                if (compatibility != null) {
+                    addDrawing(lookup, compatibility, key);
                 }
-                NORMAL_ACTION_LOOKUP.put(signature, key);
             } else {
                 perWorldActionCount++;
             }
         }
 
+        normalActionLookup = Map.copyOf(lookup);
         HexAPI.LOGGER.info(("We've loaded the pattern registry on the %s first! " +
             "Loaded %d regular actions, %d per-world actions, and %d special handlers").formatted(
-            (overworld == null) ? "client" : "server", NORMAL_ACTION_LOOKUP.size(), perWorldActionCount,
+            (overworld == null) ? "client" : "server", lookup.size(), perWorldActionCount,
             HexSpecialHandlers.REGISTRY.size()
         ));
     }
 
-    public static void restoreFixedDrawings(ServerLevel overworld, boolean existingWorld) {
-        ScrungledPatternsSave.restoreFixedDrawings(overworld, existingWorld, NORMAL_ACTION_LOOKUP.keySet());
+    private static void addDrawing(Map<HexSignature, ResourceKey<ActionRegistryEntry>> lookup,
+                                   HexSignature signature, ResourceKey<ActionRegistryEntry> key) {
+        var old = lookup.get(signature);
+        if (old == null) {
+            lookup.put(signature, key);
+            return;
+        }
+        var registry = HexActions.REGISTRY;
+        boolean oldFallback = HexUtils.isOfTag(registry, old, HexTags.Actions.DRAWING_FALLBACK);
+        boolean newFallback = HexUtils.isOfTag(registry, key, HexTags.Actions.DRAWING_FALLBACK);
+        boolean replace = OrdinaryDrawingDispatch.compare(signature, key.identifier(), newFallback,
+            old.identifier(), oldFallback) < 0;
+        if (oldFallback == newFallback
+                && !OrdinaryDrawingDispatch.isPreferredCollision(signature, key.identifier(), old.identifier())) {
+            HexAPI.LOGGER.warn("Duplicate drawing {} for {} and {}. Selected {}.",
+                signature, old.identifier(), key.identifier(), (replace ? key : old).identifier());
+        }
+        if (replace) {
+            lookup.put(signature, key);
+        }
+    }
+
+    public static void reconcilePerWorldDrawings(ServerLevel overworld, boolean existingWorld) {
+        ScrungledPatternsSave.open(overworld).reconcile(overworld.getSeed(), existingWorld, normalActionLookup.keySet());
+    }
+
+    public static ScrungledPatternsSave createPerWorldDrawings(long seed) {
+        return ScrungledPatternsSave.createFromScratch(seed, normalActionLookup.keySet());
     }
 
     /**
@@ -104,7 +124,7 @@ public class PatternRegistryManifest {
         // I am PURPOSELY checking normal actions before special handlers
         // This way we don't get a repeat of the phial number literal incident
         var sig = pat.getSignature();
-        var key = NORMAL_ACTION_LOOKUP.get(sig);
+        var key = normalActionLookup.get(sig);
         if (key != null) {
             return new PatternShapeMatch.Normal(key);
         }
